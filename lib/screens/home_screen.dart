@@ -65,13 +65,17 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void afficherDetail(Note note) {
-    Navigator.push(
+  Future<void> afficherDetail(Note note) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => DetailScreen(note: note),
       ),
     );
+
+    if (!mounted) return;
+
+    setState(() {});
   }
 
   @override
@@ -166,17 +170,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Card(
                       color: Colors.white,
                       elevation: 0,
-                      margin:
-                          const EdgeInsets.only(bottom: 12),
+                      margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: InkWell(
-                        borderRadius:
-                            BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16),
                         onTap: () => afficherDetail(note),
-
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -208,8 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Text(
                                 note.contenu,
                                 maxLines: 1,
-                                overflow:
-                                    TextOverflow.ellipsis,
+                                overflow: TextOverflow.ellipsis,
                               ),
 
                               if (note.favori)
