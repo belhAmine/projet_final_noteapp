@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import '../services/note_service.dart';
+import '../widgets/notes_header.dart';
+import '../widgets/note_card.dart';
 import 'add_note_screen.dart';
 import 'detail_screen.dart';
 import 'categories_screen.dart';
@@ -43,7 +45,6 @@ class _HomeScreenState extends State<HomeScreen> {
       date: DateTime(2026, 9, 12),
       favori: true,
     ),
-
     Note(
       id: 2,
       titre: 'Liste des courses',
@@ -51,7 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
       categorie: 'Personnel',
       date: DateTime.now(),
     ),
-
     Note(
       id: 3,
       titre: 'Idées projet',
@@ -60,7 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
       date: DateTime(2026, 5, 8),
       favori: true,
     ),
-
     Note(
       id: 4,
       titre: 'Voyage',
@@ -77,7 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
     chargerDonnees();
   }
 
-  // Charger les données au démarrage.
   Future<void> chargerDonnees() async {
     setState(() {
       chargement = true;
@@ -114,7 +112,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Enregistrer les données localement.
   Future<void> sauvegarderDonnees() async {
     try {
       await noteService.sauvegarder(
@@ -123,10 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     } catch (erreur) {
       if (!mounted) return;
-
-      afficherMessage(
-        'Erreur de sauvegarde des données',
-      );
+      afficherMessage('Erreur de sauvegarde');
     }
   }
 
@@ -134,7 +128,23 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: const Color(0xFF273152),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+      ),
     );
   }
 
@@ -162,7 +172,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // Ajouter une nouvelle note.
   Future<void> ajouterNote() async {
     final nouvelleNote = await Navigator.push<Note>(
       context,
@@ -178,13 +187,14 @@ class _HomeScreenState extends State<HomeScreen> {
         notes.add(nouvelleNote);
         categorieSelectionnee = 'Toutes les notes';
         rechercheController.clear();
+        selectedIndex = 0;
       });
 
+      afficherMessage('Nouvelle note ajoutée');
       await sauvegarderDonnees();
     }
   }
 
-  // Consulter, modifier ou supprimer une note.
   Future<void> afficherDetail(Note note) async {
     final resultat = await Navigator.push<bool>(
       context,
@@ -210,7 +220,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await sauvegarderDonnees();
   }
 
-  // Ajouter ou retirer un favori.
   Future<void> changerFavori(Note note) async {
     setState(() {
       note.favori = !note.favori;
@@ -225,7 +234,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await sauvegarderDonnees();
   }
 
-  // Modifier la préférence de notifications.
   Future<void> changerNotifications(bool valeur) async {
     setState(() {
       notifications = valeur;
@@ -240,7 +248,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await sauvegarderDonnees();
   }
 
-  // Supprimer toutes les notes.
   Future<void> supprimerToutesLesNotes() async {
     setState(() {
       notes.clear();
@@ -248,15 +255,17 @@ class _HomeScreenState extends State<HomeScreen> {
       categorieSelectionnee = 'Toutes les notes';
     });
 
-    afficherMessage(
-      'Toutes les notes ont été supprimées',
-    );
+    afficherMessage('Toutes les notes ont été supprimées');
 
     await sauvegarderDonnees();
   }
 
   void selectionnerCategorie(String categorie) {
     setState(() {
+      if (selectedIndex != 0) {
+        rechercheController.clear();
+      }
+
       categorieSelectionnee = categorie;
       selectedIndex = 0;
     });
@@ -276,94 +285,27 @@ class _HomeScreenState extends State<HomeScreen> {
     final selectionnee =
         categorieSelectionnee == categorie;
 
-    return ChoiceChip(
-      label: Text(titre),
-      selected: selectionnee,
-      selectedColor: AppTheme.primary,
-      backgroundColor: const Color(0xFFECEAFF),
-      showCheckmark: false,
-      labelStyle: TextStyle(
-        color: selectionnee
-            ? Colors.white
-            : AppTheme.primary,
-      ),
-      onSelected: (value) {
-        selectionnerCategorie(categorie);
-      },
-    );
-  }
-
-  // Créer une carte pour chaque note.
-  Widget creerCarteNote(Note note) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => afficherDetail(note),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      note.categorie.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppTheme.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-
-                    const SizedBox(height: 5),
-
-                    Text(
-                      note.titre,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textColor,
-                      ),
-                    ),
-
-                    const SizedBox(height: 5),
-
-                    Text(
-                      note.contenu,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-
-              IconButton(
-                tooltip: note.favori
-                    ? 'Retirer des favoris'
-                    : 'Ajouter aux favoris',
-
-                icon: Icon(
-                  note.favori
-                      ? Icons.star
-                      : Icons.star_border,
-                  color: AppTheme.primary,
-                ),
-
-                onPressed: () {
-                  changerFavori(note);
-                },
-              ),
-            ],
-          ),
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(titre),
+        selected: selectionnee,
+        selectedColor: AppTheme.primary,
+        backgroundColor: Colors.white,
+        showCheckmark: false,
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
+        labelStyle: TextStyle(
+          color: selectionnee
+              ? Colors.white
+              : AppTheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        onSelected: (value) {
+          selectionnerCategorie(categorie);
+        },
       ),
     );
   }
@@ -371,146 +313,168 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget afficherAccueil() {
     final liste = notesFiltrees;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'NotesApp',
-              style: TextStyle(
-                color: AppTheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFFF0ECFF),
+            Color(0xFFF7F8FD),
+            Color(0xFFFFFFFF),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 760,
             ),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      22, 22, 22, 10,
+                    ),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        NotesHeader(
+                          nombreNotes: notes.length,
+                          nombreFavoris: notes.where(
+                            (note) => note.favori,
+                          ).length,
+                        ),
 
-            const SizedBox(height: 10),
+                        const SizedBox(height: 25),
 
-            const Text(
-              'Mes notes',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textColor,
-              ),
-            ),
+                        TextField(
+                          controller: rechercheController,
+                          onChanged: (value) {
+                            setState(() {});
+                          },
+                          decoration: InputDecoration(
+                            hintText:
+                                'Rechercher une note...',
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: AppTheme.primary,
+                            ),
+                            suffixIcon:
+                                rechercheController.text
+                                        .isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(
+                                          Icons.close,
+                                        ),
+                                        tooltip:
+                                            'Effacer la recherche',
+                                        onPressed: () {
+                                          setState(() {
+                                            rechercheController
+                                                .clear();
+                                          });
+                                        },
+                                      )
+                                    : null,
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(18),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
 
-            const Text(
-              'Rechercher et organiser mes notes',
-              style: TextStyle(
-                color: AppTheme.secondary,
-              ),
-            ),
+                        const SizedBox(height: 15),
 
-            const SizedBox(height: 20),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              creerPuce(
+                                'Toutes',
+                                'Toutes les notes',
+                              ),
+                              creerPuce('Études', 'Études'),
+                              creerPuce('Perso', 'Personnel'),
+                              creerPuce('Travail', 'Travail'),
+                              creerPuce('Idées', 'Idées'),
+                              creerPuce('Voyage', 'Voyage'),
+                            ],
+                          ),
+                        ),
 
-            TextField(
-              controller: rechercheController,
+                        const SizedBox(height: 20),
 
-              onChanged: (value) {
-                setState(() {});
-              },
-
-              decoration: InputDecoration(
-                hintText: 'Rechercher une note...',
-
-                prefixIcon: const Icon(
-                  Icons.search,
-                  color: AppTheme.primary,
-                ),
-
-                suffixIcon:
-                    rechercheController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Effacer la recherche',
-                        onPressed: () {
-                          setState(() {
-                            rechercheController.clear();
-                          });
-                        },
-                      )
-                    : null,
-
-                filled: true,
-                fillColor: Colors.white,
-
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  creerPuce('Toutes', 'Toutes les notes'),
-                  const SizedBox(width: 8),
-                  creerPuce('Études', 'Études'),
-                  const SizedBox(width: 8),
-                  creerPuce('Perso', 'Personnel'),
-                  const SizedBox(width: 8),
-                  creerPuce('Travail', 'Travail'),
-                  const SizedBox(width: 8),
-                  creerPuce('Idées', 'Idées'),
-                  const SizedBox(width: 8),
-                  creerPuce('Voyage', 'Voyage'),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    rechercheController.text.trim().isNotEmpty
-                        ? 'RÉSULTATS DE RECHERCHE'
-                        : categorieSelectionnee.toUpperCase(),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.secondary,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                rechercheController.text
+                                        .trim()
+                                        .isNotEmpty
+                                    ? 'Résultats'
+                                    : 'Mes notes',
+                                style: const TextStyle(
+                                  color: AppTheme.textColor,
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECEAFF),
+                                borderRadius:
+                                    BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '${liste.length} note(s)',
+                                style: const TextStyle(
+                                  color: AppTheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 15),
+                      ],
                     ),
                   ),
                 ),
 
-                Text(
-                  '${liste.length} note(s)',
-                  style: const TextStyle(
-                    color: AppTheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            Expanded(
-              child: liste.isEmpty
-                  ? Center(
+                if (liste.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(30),
                       child: Column(
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            rechercheController.text
-                                    .trim()
-                                    .isNotEmpty
-                                ? Icons.search_off
-                                : Icons.note_alt_outlined,
-                            size: 60,
-                            color: AppTheme.secondary,
+                          Container(
+                            width: 100,
+                            height: 100,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFECEAFF),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.note_alt_outlined,
+                              size: 50,
+                              color: AppTheme.primary,
+                            ),
                           ),
-
-                          const SizedBox(height: 15),
-
+                          const SizedBox(height: 20),
                           Text(
                             rechercheController.text
                                     .trim()
@@ -518,21 +482,51 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ? 'Aucun résultat trouvé'
                                 : 'Aucune note disponible',
                             style: const TextStyle(
+                              color: AppTheme.textColor,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Ajoute une note ou modifie tes filtres.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
                               color: AppTheme.secondary,
-                              fontSize: 16,
                             ),
                           ),
                         ],
                       ),
-                    )
-                  : ListView.builder(
-                      itemCount: liste.length,
-                      itemBuilder: (context, index) {
-                        return creerCarteNote(liste[index]);
-                      },
                     ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final note = liste[index];
+
+                          return NoteCard(
+                            note: note,
+                            onTap: () => afficherDetail(note),
+                            onFavorite: () =>
+                                changerFavori(note),
+                          );
+                        },
+                        childCount: liste.length,
+                      ),
+                    ),
+                  ),
+
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: 100),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -602,40 +596,66 @@ class _HomeScreenState extends State<HomeScreen> {
       body: afficherPage(),
 
       floatingActionButton: selectedIndex == 0
-          ? FloatingActionButton(
+          ? FloatingActionButton.extended(
               onPressed: ajouterNote,
               backgroundColor: AppTheme.primary,
-              child: const Icon(
-                Icons.add,
-                color: Colors.white,
-              ),
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Nouvelle note'),
             )
           : null,
 
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        selectedIndex: selectedIndex,
-        indicatorColor: const Color(0xFFECEAFF),
-        onDestinationSelected: changerPage,
-
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.notes),
-            label: 'Notes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.star),
-            label: 'Favoris',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.grid_view),
-            label: 'Catégories',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings),
-            label: 'Réglages',
-          ),
-        ],
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x101C2540),
+              blurRadius: 20,
+              offset: Offset(0, -5),
+            ),
+          ],
+        ),
+        child: NavigationBar(
+          backgroundColor: Colors.white,
+          selectedIndex: selectedIndex,
+          indicatorColor: const Color(0xFFECEAFF),
+          onDestinationSelected: changerPage,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.notes_outlined),
+              selectedIcon: Icon(
+                Icons.notes_rounded,
+                color: AppTheme.primary,
+              ),
+              label: 'Notes',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.star_border_rounded),
+              selectedIcon: Icon(
+                Icons.star_rounded,
+                color: AppTheme.primary,
+              ),
+              label: 'Favoris',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_outlined),
+              selectedIcon: Icon(
+                Icons.grid_view_rounded,
+                color: AppTheme.primary,
+              ),
+              label: 'Catégories',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(
+                Icons.settings_rounded,
+                color: AppTheme.primary,
+              ),
+              label: 'Réglages',
+            ),
+          ],
+        ),
       ),
     );
   }
