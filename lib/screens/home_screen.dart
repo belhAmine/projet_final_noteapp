@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
+import 'add_note_screen.dart';
 
-class HomeScreen extends StatelessWidget {
-  HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   final List<Note> notes = [
     Note(
       id: 1,
@@ -36,6 +42,23 @@ class HomeScreen extends StatelessWidget {
     ),
   ];
 
+  Future<void> ajouterNote() async {
+    final nouvelleNote = await Navigator.push<Note>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddNoteScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (nouvelleNote != null) {
+      setState(() {
+        notes.add(nouvelleNote);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -66,9 +89,7 @@ class HomeScreen extends StatelessWidget {
 
               const Text(
                 'Rechercher et organiser mes notes',
-                style: TextStyle(
-                  color: AppTheme.secondary,
-                ),
+                style: TextStyle(color: AppTheme.secondary),
               ),
 
               const SizedBox(height: 20),
@@ -161,6 +182,12 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(height: 5),
 
                             Text(note.contenu),
+
+                            if (note.favori)
+                              const Icon(
+                                Icons.star,
+                                color: AppTheme.primary,
+                              ),
                           ],
                         ),
                       ),
@@ -173,10 +200,10 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
 
-      floatingActionButton: const FloatingActionButton(
-        onPressed: null,
+      floatingActionButton: FloatingActionButton(
+        onPressed: ajouterNote,
         backgroundColor: AppTheme.primary,
-        child: Icon(
+        child: const Icon(
           Icons.add,
           color: Colors.white,
         ),
