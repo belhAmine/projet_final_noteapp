@@ -3,6 +3,7 @@ import '../models/note.dart';
 import '../theme/app_theme.dart';
 import 'add_note_screen.dart';
 import 'detail_screen.dart';
+import 'categories_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,6 +13,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int selectedIndex = 0;
+
+  String categorieSelectionnee = 'Toutes les notes';
+
   final List<Note> notes = [
     Note(
       id: 1,
@@ -48,6 +53,16 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  List<Note> get notesFiltrees {
+    if (categorieSelectionnee == 'Toutes les notes') {
+      return notes;
+    }
+
+    return notes.where((note) {
+      return note.categorie == categorieSelectionnee;
+    }).toList();
+  }
+
   Future<void> ajouterNote() async {
     final nouvelleNote = await Navigator.push<Note>(
       context,
@@ -61,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (nouvelleNote != null) {
       setState(() {
         notes.add(nouvelleNote);
+        categorieSelectionnee = 'Toutes les notes';
       });
     }
   }
@@ -92,200 +108,273 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void selectionnerCategorie(String categorie) {
+    setState(() {
+      categorieSelectionnee = categorie;
+      selectedIndex = 0;
+    });
+  }
+
+  void changerPage(int index) {
+    if (index == 0 || index == 2) {
+      setState(() {
+        selectedIndex = index;
+
+        if (index == 0) {
+          categorieSelectionnee = 'Toutes les notes';
+        }
+      });
+    }
+  }
+
+  Widget creerPuce(String titre, String categorie) {
+    final selectionnee =
+        categorieSelectionnee == categorie;
+
+    return ChoiceChip(
+      label: Text(titre),
+      selected: selectionnee,
+      selectedColor: AppTheme.primary,
+      backgroundColor: const Color(0xFFECEAFF),
+      showCheckmark: false,
+      labelStyle: TextStyle(
+        color: selectionnee
+            ? Colors.white
+            : AppTheme.primary,
+      ),
+      onSelected: (value) {
+        selectionnerCategorie(categorie);
+      },
+    );
+  }
+
+  Widget afficherAccueil() {
+    final liste = notesFiltrees;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'NotesApp',
+              style: TextStyle(
+                color: AppTheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            const Text(
+              'Mes notes',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textColor,
+              ),
+            ),
+
+            const Text(
+              'Rechercher et organiser mes notes',
+              style: TextStyle(
+                color: AppTheme.secondary,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            TextField(
+              readOnly: true,
+              decoration: InputDecoration(
+                hintText: 'Rechercher une note...',
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppTheme.primary,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  creerPuce('Toutes', 'Toutes les notes'),
+                  const SizedBox(width: 8),
+                  creerPuce('Études', 'Études'),
+                  const SizedBox(width: 8),
+                  creerPuce('Perso', 'Personnel'),
+                  const SizedBox(width: 8),
+                  creerPuce('Travail', 'Travail'),
+                  const SizedBox(width: 8),
+                  creerPuce('Idées', 'Idées'),
+                  const SizedBox(width: 8),
+                  creerPuce('Voyage', 'Voyage'),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    categorieSelectionnee.toUpperCase(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.secondary,
+                    ),
+                  ),
+                ),
+
+                Text(
+                  '${liste.length} note(s)',
+                  style: const TextStyle(
+                    color: AppTheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+
+            Expanded(
+              child: liste.isEmpty
+                  ? const Center(
+                      child: Column(
+                        mainAxisAlignment:
+                            MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.note_alt_outlined,
+                            size: 60,
+                            color: AppTheme.secondary,
+                          ),
+                          SizedBox(height: 15),
+                          Text(
+                            'Aucune note disponible',
+                            style: TextStyle(
+                              color: AppTheme.secondary,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: liste.length,
+                      itemBuilder: (context, index) {
+                        final note = liste[index];
+
+                        return Card(
+                          color: Colors.white,
+                          elevation: 0,
+                          margin:
+                              const EdgeInsets.only(bottom: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(16),
+                          ),
+
+                          child: InkWell(
+                            borderRadius:
+                                BorderRadius.circular(16),
+
+                            onTap: () => afficherDetail(note),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    note.categorie.toUpperCase(),
+                                    style: const TextStyle(
+                                      color: AppTheme.primary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 5),
+
+                                  Text(
+                                    note.titre,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.textColor,
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 5),
+
+                                  Text(
+                                    note.contenu,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+
+                                  if (note.favori)
+                                    const Icon(
+                                      Icons.star,
+                                      color: AppTheme.primary,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'NotesApp',
-                style: TextStyle(
-                  color: AppTheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
+      body: selectedIndex == 2
+          ? CategoriesScreen(
+              notes: notes,
+              onCategorieSelected: selectionnerCategorie,
+              onAdd: ajouterNote,
+            )
+          : afficherAccueil(),
+
+      floatingActionButton: selectedIndex == 0
+          ? FloatingActionButton(
+              onPressed: ajouterNote,
+              backgroundColor: AppTheme.primary,
+              child: const Icon(
+                Icons.add,
+                color: Colors.white,
               ),
-
-              const SizedBox(height: 10),
-
-              const Text(
-                'Mes notes',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textColor,
-                ),
-              ),
-
-              const Text(
-                'Rechercher et organiser mes notes',
-                style: TextStyle(
-                  color: AppTheme.secondary,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              TextField(
-                readOnly: true,
-                decoration: InputDecoration(
-                  hintText: 'Rechercher une note...',
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: AppTheme.primary,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              const Wrap(
-                spacing: 10,
-                children: [
-                  Chip(
-                    label: Text(
-                      'Toutes',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    backgroundColor: AppTheme.primary,
-                  ),
-                  Chip(label: Text('Études')),
-                  Chip(label: Text('Perso')),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              const Text(
-                'TOUTES LES NOTES',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.secondary,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              Expanded(
-                child: notes.isEmpty
-                    ? const Center(
-                        child: Column(
-                          mainAxisAlignment:
-                              MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.note_alt_outlined,
-                              size: 60,
-                              color: AppTheme.secondary,
-                            ),
-                            SizedBox(height: 15),
-                            Text(
-                              'Aucune note disponible',
-                              style: TextStyle(
-                                color: AppTheme.secondary,
-                                fontSize: 16,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'Cliquez sur + pour ajouter une note',
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: notes.length,
-                        itemBuilder: (context, index) {
-                          final note = notes[index];
-
-                          return Card(
-                            color: Colors.white,
-                            elevation: 0,
-                            margin:
-                                const EdgeInsets.only(bottom: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(16),
-                            ),
-                            child: InkWell(
-                              borderRadius:
-                                  BorderRadius.circular(16),
-                              onTap: () => afficherDetail(note),
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      note.categorie.toUpperCase(),
-                                      style: const TextStyle(
-                                        color: AppTheme.primary,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 5),
-
-                                    Text(
-                                      note.titre,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.textColor,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 5),
-
-                                    Text(
-                                      note.contenu,
-                                      maxLines: 1,
-                                      overflow:
-                                          TextOverflow.ellipsis,
-                                    ),
-
-                                    if (note.favori)
-                                      const Icon(
-                                        Icons.star,
-                                        color: AppTheme.primary,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-
-      floatingActionButton: FloatingActionButton(
-        onPressed: ajouterNote,
-        backgroundColor: AppTheme.primary,
-        child: const Icon(
-          Icons.add,
-          color: Colors.white,
-        ),
-      ),
+            )
+          : null,
 
       bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
-        selectedIndex: 0,
+        selectedIndex: selectedIndex,
+        indicatorColor: const Color(0xFFECEAFF),
+        onDestinationSelected: changerPage,
+
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.notes),
