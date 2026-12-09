@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
+import '../services/note_service.dart';
 import 'add_note_screen.dart';
 import 'detail_screen.dart';
 import 'categories_screen.dart';
@@ -18,13 +19,17 @@ class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
 
   bool notifications = false;
+  bool chargement = true;
+  bool erreurChargement = false;
 
   String categorieSelectionnee = 'Toutes les notes';
+
+  final NoteService noteService = NoteService();
 
   final TextEditingController rechercheController =
       TextEditingController();
 
-  final List<Note> notes = [
+  List<Note> notes = [
     Note(
       id: 1,
       titre: 'Cours Réseaux',
@@ -66,6 +71,73 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    chargerDonnees();
+  }
+
+  // Charger les données au démarrage.
+  Future<void> chargerDonnees() async {
+    setState(() {
+      chargement = true;
+      erreurChargement = false;
+    });
+
+    try {
+      final donnees = await noteService.charger();
+
+      if (donnees == null) {
+        await noteService.sauvegarder(
+          notes,
+          notifications,
+        );
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        if (donnees != null) {
+          notes = donnees.notes;
+          notifications = donnees.notifications;
+        }
+
+        chargement = false;
+      });
+    } catch (erreur) {
+      if (!mounted) return;
+
+      setState(() {
+        chargement = false;
+        erreurChargement = true;
+      });
+    }
+  }
+
+  // Enregistrer les données localement.
+  Future<void> sauvegarderDonnees() async {
+    try {
+      await noteService.sauvegarder(
+        notes,
+        notifications,
+      );
+    } catch (erreur) {
+      if (!mounted) return;
+
+      afficherMessage(
+        'Erreur de sauvegarde des données',
+      );
+    }
+  }
+
+  void afficherMessage(String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   List<Note> get notesFiltrees {
     final recherche =
         rechercheController.text.trim().toLowerCase();
@@ -90,6 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  // Ajouter une nouvelle note.
   Future<void> ajouterNote() async {
     final nouvelleNote = await Navigator.push<Note>(
       context,
@@ -106,9 +179,12 @@ class _HomeScreenState extends State<HomeScreen> {
         categorieSelectionnee = 'Toutes les notes';
         rechercheController.clear();
       });
+
+      await sauvegarderDonnees();
     }
   }
 
+  // Consulter, modifier ou supprimer une note.
   Future<void> afficherDetail(Note note) async {
     final resultat = await Navigator.push<bool>(
       context,
@@ -126,70 +202,57 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Note supprimée avec succès'),
-        ),
-      );
+      afficherMessage('Note supprimée avec succès');
     } else {
       setState(() {});
     }
+
+    await sauvegarderDonnees();
   }
 
-  void changerFavori(Note note) {
+  // Ajouter ou retirer un favori.
+  Future<void> changerFavori(Note note) async {
     setState(() {
       note.favori = !note.favori;
     });
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          note.favori
-              ? 'Note ajoutée aux favoris'
-              : 'Note retirée des favoris',
-        ),
-      ),
+    afficherMessage(
+      note.favori
+          ? 'Note ajoutée aux favoris'
+          : 'Note retirée des favoris',
     );
+
+    await sauvegarderDonnees();
   }
 
   // Modifier la préférence de notifications.
-  void changerNotifications(bool valeur) {
+  Future<void> changerNotifications(bool valeur) async {
     setState(() {
       notifications = valeur;
     });
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          notifications
-              ? 'Préférence de notifications activée'
-              : 'Préférence de notifications désactivée',
-        ),
-      ),
+    afficherMessage(
+      notifications
+          ? 'Préférence de notifications activée'
+          : 'Préférence de notifications désactivée',
     );
+
+    await sauvegarderDonnees();
   }
 
   // Supprimer toutes les notes.
-  void supprimerToutesLesNotes() {
+  Future<void> supprimerToutesLesNotes() async {
     setState(() {
       notes.clear();
       rechercheController.clear();
       categorieSelectionnee = 'Toutes les notes';
     });
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Toutes les notes ont été supprimées',
-        ),
-      ),
+    afficherMessage(
+      'Toutes les notes ont été supprimées',
     );
+
+    await sauvegarderDonnees();
   }
 
   void selectionnerCategorie(String categorie) {
@@ -227,6 +290,81 @@ class _HomeScreenState extends State<HomeScreen> {
       onSelected: (value) {
         selectionnerCategorie(categorie);
       },
+    );
+  }
+
+  // Créer une carte pour chaque note.
+  Widget creerCarteNote(Note note) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => afficherDetail(note),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      note.categorie.toUpperCase(),
+                      style: const TextStyle(
+                        color: AppTheme.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      note.titre,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textColor,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      note.contenu,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+
+              IconButton(
+                tooltip: note.favori
+                    ? 'Retirer des favoris'
+                    : 'Ajouter aux favoris',
+
+                icon: Icon(
+                  note.favori
+                      ? Icons.star
+                      : Icons.star_border,
+                  color: AppTheme.primary,
+                ),
+
+                onPressed: () {
+                  changerFavori(note);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -390,91 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   : ListView.builder(
                       itemCount: liste.length,
                       itemBuilder: (context, index) {
-                        final note = liste[index];
-
-                        return Card(
-                          color: Colors.white,
-                          elevation: 0,
-                          margin: const EdgeInsets.only(
-                            bottom: 12,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(16),
-                          ),
-
-                          child: InkWell(
-                            borderRadius:
-                                BorderRadius.circular(16),
-
-                            onTap: () => afficherDetail(note),
-
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          note.categorie
-                                              .toUpperCase(),
-                                          style: const TextStyle(
-                                            color: AppTheme.primary,
-                                            fontWeight:
-                                                FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-
-                                        const SizedBox(height: 5),
-
-                                        Text(
-                                          note.titre,
-                                          style: const TextStyle(
-                                            fontSize: 17,
-                                            fontWeight:
-                                                FontWeight.bold,
-                                            color: AppTheme.textColor,
-                                          ),
-                                        ),
-
-                                        const SizedBox(height: 5),
-
-                                        Text(
-                                          note.contenu,
-                                          maxLines: 1,
-                                          overflow:
-                                              TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  IconButton(
-                                    tooltip: note.favori
-                                        ? 'Retirer des favoris'
-                                        : 'Ajouter aux favoris',
-
-                                    icon: Icon(
-                                      note.favori
-                                          ? Icons.star
-                                          : Icons.star_border,
-                                      color: AppTheme.primary,
-                                    ),
-
-                                    onPressed: () {
-                                      changerFavori(note);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
+                        return creerCarteNote(liste[index]);
                       },
                     ),
             ),
@@ -514,6 +568,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (chargement) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(
+            color: AppTheme.primary,
+          ),
+        ),
+      );
+    }
+
+    if (erreurChargement) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'Impossible de charger les données',
+              ),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: chargerDonnees,
+                child: const Text('Réessayer'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: afficherPage(),
 
