@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'add_note_screen.dart';
 import 'detail_screen.dart';
 import 'categories_screen.dart';
+import 'favorites_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,7 +30,9 @@ class _HomeScreenState extends State<HomeScreen> {
           "Tables de routage",
       categorie: 'Études',
       date: DateTime(2026, 9, 12),
+      favori: true,
     ),
+
     Note(
       id: 2,
       titre: 'Liste des courses',
@@ -37,19 +40,23 @@ class _HomeScreenState extends State<HomeScreen> {
       categorie: 'Personnel',
       date: DateTime.now(),
     ),
+
     Note(
       id: 3,
       titre: 'Idées projet',
       contenu: 'Notes du projet',
       categorie: 'Idées',
-      date: DateTime.now(),
+      date: DateTime(2026, 5, 8),
+      favori: true,
     ),
+
     Note(
       id: 4,
       titre: 'Voyage',
       contenu: 'Préparer mon prochain voyage',
       categorie: 'Voyage',
-      date: DateTime.now(),
+      date: DateTime(2026, 10, 5),
+      favori: true,
     ),
   ];
 
@@ -108,6 +115,24 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void changerFavori(Note note) {
+    setState(() {
+      note.favori = !note.favori;
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          note.favori
+              ? 'Note ajoutée aux favoris'
+              : 'Note retirée des favoris',
+        ),
+      ),
+    );
+  }
+
   void selectionnerCategorie(String categorie) {
     setState(() {
       categorieSelectionnee = categorie;
@@ -116,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void changerPage(int index) {
-    if (index == 0 || index == 2) {
+    if (index == 0 || index == 1 || index == 2) {
       setState(() {
         selectedIndex = index;
 
@@ -261,7 +286,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             size: 60,
                             color: AppTheme.secondary,
                           ),
+
                           SizedBox(height: 15),
+
                           Text(
                             'Aucune note disponible',
                             style: TextStyle(
@@ -280,8 +307,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         return Card(
                           color: Colors.white,
                           elevation: 0,
-                          margin:
-                              const EdgeInsets.only(bottom: 12),
+                          margin: const EdgeInsets.only(
+                            bottom: 12,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(16),
@@ -296,43 +324,64 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(16),
 
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  Text(
-                                    note.categorie.toUpperCase(),
-                                    style: const TextStyle(
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          note.categorie
+                                              .toUpperCase(),
+                                          style: const TextStyle(
+                                            color: AppTheme.primary,
+                                            fontWeight:
+                                                FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+
+                                        const SizedBox(height: 5),
+
+                                        Text(
+                                          note.titre,
+                                          style: const TextStyle(
+                                            fontSize: 17,
+                                            fontWeight:
+                                                FontWeight.bold,
+                                            color: AppTheme.textColor,
+                                          ),
+                                        ),
+
+                                        const SizedBox(height: 5),
+
+                                        Text(
+                                          note.contenu,
+                                          maxLines: 1,
+                                          overflow:
+                                              TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  IconButton(
+                                    tooltip: note.favori
+                                        ? 'Retirer des favoris'
+                                        : 'Ajouter aux favoris',
+
+                                    icon: Icon(
+                                      note.favori
+                                          ? Icons.star
+                                          : Icons.star_border,
                                       color: AppTheme.primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
                                     ),
+
+                                    onPressed: () {
+                                      changerFavori(note);
+                                    },
                                   ),
-
-                                  const SizedBox(height: 5),
-
-                                  Text(
-                                    note.titre,
-                                    style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.textColor,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 5),
-
-                                  Text(
-                                    note.contenu,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-
-                                  if (note.favori)
-                                    const Icon(
-                                      Icons.star,
-                                      color: AppTheme.primary,
-                                    ),
                                 ],
                               ),
                             ),
@@ -347,16 +396,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget afficherPage() {
+    switch (selectedIndex) {
+      case 1:
+        return FavoritesScreen(
+          notes: notes,
+          onNoteTap: afficherDetail,
+          onToggleFavorite: changerFavori,
+        );
+
+      case 2:
+        return CategoriesScreen(
+          notes: notes,
+          onCategorieSelected: selectionnerCategorie,
+          onAdd: ajouterNote,
+        );
+
+      default:
+        return afficherAccueil();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: selectedIndex == 2
-          ? CategoriesScreen(
-              notes: notes,
-              onCategorieSelected: selectionnerCategorie,
-              onAdd: ajouterNote,
-            )
-          : afficherAccueil(),
+      body: afficherPage(),
 
       floatingActionButton: selectedIndex == 0
           ? FloatingActionButton(
