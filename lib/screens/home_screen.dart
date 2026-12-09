@@ -5,6 +5,7 @@ import 'add_note_screen.dart';
 import 'detail_screen.dart';
 import 'categories_screen.dart';
 import 'favorites_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,6 +16,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
+
+  bool notifications = false;
 
   String categorieSelectionnee = 'Toutes les notes';
 
@@ -63,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  // Recherche et filtrage des notes.
   List<Note> get notesFiltrees {
     final recherche =
         rechercheController.text.trim().toLowerCase();
@@ -152,6 +154,44 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Modifier la préférence de notifications.
+  void changerNotifications(bool valeur) {
+    setState(() {
+      notifications = valeur;
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          notifications
+              ? 'Préférence de notifications activée'
+              : 'Préférence de notifications désactivée',
+        ),
+      ),
+    );
+  }
+
+  // Supprimer toutes les notes.
+  void supprimerToutesLesNotes() {
+    setState(() {
+      notes.clear();
+      rechercheController.clear();
+      categorieSelectionnee = 'Toutes les notes';
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Toutes les notes ont été supprimées',
+        ),
+      ),
+    );
+  }
+
   void selectionnerCategorie(String categorie) {
     setState(() {
       categorieSelectionnee = categorie;
@@ -160,15 +200,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void changerPage(int index) {
-    if (index == 0 || index == 1 || index == 2) {
-      setState(() {
-        selectedIndex = index;
+    setState(() {
+      selectedIndex = index;
 
-        if (index == 0) {
-          categorieSelectionnee = 'Toutes les notes';
-        }
-      });
-    }
+      if (index == 0) {
+        categorieSelectionnee = 'Toutes les notes';
+      }
+    });
   }
 
   Widget creerPuce(String titre, String categorie) {
@@ -229,7 +267,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 20),
 
-            // Barre de recherche fonctionnelle.
             TextField(
               controller: rechercheController,
 
@@ -461,6 +498,13 @@ class _HomeScreenState extends State<HomeScreen> {
           notes: notes,
           onCategorieSelected: selectionnerCategorie,
           onAdd: ajouterNote,
+        );
+
+      case 3:
+        return SettingsScreen(
+          notifications: notifications,
+          onNotificationsChanged: changerNotifications,
+          onDeleteAll: supprimerToutesLesNotes,
         );
 
       default:
