@@ -1,30 +1,56 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:notes_app/main.dart';
+import 'package:notes_app/models/note.dart';
+import 'package:notes_app/screens/add_note_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Creation d une note', () {
+    final note = Note(
+      id: 1,
+      titre: 'Cours Flutter',
+      contenu: 'Revision Dart',
+      categorie: 'Etudes',
+      date: DateTime(2026, 12, 9),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(note.titre, 'Cours Flutter');
+    expect(note.favori, false);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Conversion JSON', () {
+    final note = Note(
+      id: 1,
+      titre: 'Cours Reseaux',
+      contenu: 'OSPF',
+      categorie: 'Etudes',
+      date: DateTime(2026, 12, 9),
+      favori: true,
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final json = note.toJson();
+    final resultat = Note.fromJson(json);
+
+    expect(resultat.titre, note.titre);
+    expect(resultat.contenu, note.contenu);
+    expect(resultat.favori, true);
+  });
+
+  testWidgets('Afficher le formulaire de creation',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AddNoteScreen(),
+      ),
+    );
+
+    expect(
+      find.text('Nouvelle note'),
+      findsOneWidget,
+    );
+
+    expect(
+      find.byType(TextFormField),
+      findsNWidgets(2),
+    );
   });
 }

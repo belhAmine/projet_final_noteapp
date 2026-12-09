@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -22,7 +22,7 @@ class SettingsScreen extends StatelessWidget {
         return AlertDialog(
           title: const Text('Supprimer toutes les notes ?'),
           content: const Text(
-            'Toutes vos notes seront supprimées. '
+            'Toutes vos notes seront supprimÃ©es. '
             'Voulez-vous continuer ?',
           ),
           actions: [
@@ -66,7 +66,7 @@ class SettingsScreen extends StatelessWidget {
         color: AppTheme.primary,
       ),
       applicationLegalese:
-          'Développé par Amine Belhenniche',
+          'DÃ©veloppÃ© par Amine Belhenniche',
       children: [
         const SizedBox(height: 15),
 
@@ -78,10 +78,10 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 10),
 
         const Text(
-          'Projet final - Développement d’applications',
+          'Projet final - DÃ©veloppement dâ€™applications',
         ),
 
-        const Text('Collège Boréal'),
+        const Text('CollÃ¨ge BorÃ©al'),
 
         const Text('Technologies : Flutter et Dart'),
       ],
@@ -121,7 +121,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 10),
 
           const Text(
-            'Paramètres',
+            'ParamÃ¨tres',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -141,7 +141,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               value: notifications,
-              activeColor: AppTheme.primary,
+              activeThumbColor: AppTheme.primary,
               onChanged: onNotificationsChanged,
             ),
           ),
@@ -170,7 +170,7 @@ class SettingsScreen extends StatelessWidget {
           creerCarte(
             ListTile(
               title: const Text(
-                'À propos',
+                'Ã€ propos',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textColor,
