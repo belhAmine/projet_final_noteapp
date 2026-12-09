@@ -18,6 +18,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String categorieSelectionnee = 'Toutes les notes';
 
+  final TextEditingController rechercheController =
+      TextEditingController();
+
   final List<Note> notes = [
     Note(
       id: 1,
@@ -60,14 +63,29 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  // Recherche et filtrage des notes.
   List<Note> get notesFiltrees {
-    if (categorieSelectionnee == 'Toutes les notes') {
-      return notes;
-    }
+    final recherche =
+        rechercheController.text.trim().toLowerCase();
 
     return notes.where((note) {
-      return note.categorie == categorieSelectionnee;
+      final correspondCategorie =
+          categorieSelectionnee == 'Toutes les notes' ||
+          note.categorie == categorieSelectionnee;
+
+      final correspondRecherche =
+          note.titre.toLowerCase().contains(recherche) ||
+          note.contenu.toLowerCase().contains(recherche) ||
+          note.categorie.toLowerCase().contains(recherche);
+
+      return correspondCategorie && correspondRecherche;
     }).toList();
+  }
+
+  @override
+  void dispose() {
+    rechercheController.dispose();
+    super.dispose();
   }
 
   Future<void> ajouterNote() async {
@@ -84,6 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         notes.add(nouvelleNote);
         categorieSelectionnee = 'Toutes les notes';
+        rechercheController.clear();
       });
     }
   }
@@ -210,16 +229,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 20),
 
+            // Barre de recherche fonctionnelle.
             TextField(
-              readOnly: true,
+              controller: rechercheController,
+
+              onChanged: (value) {
+                setState(() {});
+              },
+
               decoration: InputDecoration(
                 hintText: 'Rechercher une note...',
+
                 prefixIcon: const Icon(
                   Icons.search,
                   color: AppTheme.primary,
                 ),
+
+                suffixIcon:
+                    rechercheController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Effacer la recherche',
+                        onPressed: () {
+                          setState(() {
+                            rechercheController.clear();
+                          });
+                        },
+                      )
+                    : null,
+
                 filled: true,
                 fillColor: Colors.white,
+
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -254,7 +295,9 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    categorieSelectionnee.toUpperCase(),
+                    rechercheController.text.trim().isNotEmpty
+                        ? 'RÉSULTATS DE RECHERCHE'
+                        : categorieSelectionnee.toUpperCase(),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.secondary,
@@ -276,22 +319,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
             Expanded(
               child: liste.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Column(
                         mainAxisAlignment:
                             MainAxisAlignment.center,
                         children: [
                           Icon(
-                            Icons.note_alt_outlined,
+                            rechercheController.text
+                                    .trim()
+                                    .isNotEmpty
+                                ? Icons.search_off
+                                : Icons.note_alt_outlined,
                             size: 60,
                             color: AppTheme.secondary,
                           ),
 
-                          SizedBox(height: 15),
+                          const SizedBox(height: 15),
 
                           Text(
-                            'Aucune note disponible',
-                            style: TextStyle(
+                            rechercheController.text
+                                    .trim()
+                                    .isNotEmpty
+                                ? 'Aucun résultat trouvé'
+                                : 'Aucune note disponible',
+                            style: const TextStyle(
                               color: AppTheme.secondary,
                               fontSize: 16,
                             ),
