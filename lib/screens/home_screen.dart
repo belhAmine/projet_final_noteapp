@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import 'add_note_screen.dart';
+import 'detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,9 +16,14 @@ class _HomeScreenState extends State<HomeScreen> {
     Note(
       id: 1,
       titre: 'Cours Réseaux',
-      contenu: "Notes pour l'examen",
+      contenu: "Notes pour l'examen\n\n"
+          "Routeur IP\n\n"
+          "Switch\n"
+          "Protocole OSPF\n"
+          "DR / BDR\n"
+          "Tables de routage",
       categorie: 'Études',
-      date: DateTime.now(),
+      date: DateTime(2026, 9, 12),
     ),
     Note(
       id: 2,
@@ -59,6 +65,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void afficherDetail(Note note) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailScreen(note: note),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,7 +104,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const Text(
                 'Rechercher et organiser mes notes',
-                style: TextStyle(color: AppTheme.secondary),
+                style: TextStyle(
+                  color: AppTheme.secondary,
+                ),
               ),
 
               const SizedBox(height: 20),
@@ -149,46 +166,59 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Card(
                       color: Colors.white,
                       elevation: 0,
-                      margin: const EdgeInsets.only(bottom: 12),
+                      margin:
+                          const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius:
+                            BorderRadius.circular(16),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              note.categorie.toUpperCase(),
-                              style: const TextStyle(
-                                color: AppTheme.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
+                      child: InkWell(
+                        borderRadius:
+                            BorderRadius.circular(16),
+                        onTap: () => afficherDetail(note),
+
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                note.categorie.toUpperCase(),
+                                style: const TextStyle(
+                                  color: AppTheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
 
-                            const SizedBox(height: 5),
+                              const SizedBox(height: 5),
 
-                            Text(
-                              note.titre,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textColor,
+                              Text(
+                                note.titre,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textColor,
+                                ),
                               ),
-                            ),
 
-                            const SizedBox(height: 5),
+                              const SizedBox(height: 5),
 
-                            Text(note.contenu),
-
-                            if (note.favori)
-                              const Icon(
-                                Icons.star,
-                                color: AppTheme.primary,
+                              Text(
+                                note.contenu,
+                                maxLines: 1,
+                                overflow:
+                                    TextOverflow.ellipsis,
                               ),
-                          ],
+
+                              if (note.favori)
+                                const Icon(
+                                  Icons.star,
+                                  color: AppTheme.primary,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     );
