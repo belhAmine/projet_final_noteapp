@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> afficherDetail(Note note) async {
-    await Navigator.push(
+    final resultat = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (context) => DetailScreen(note: note),
@@ -75,7 +75,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!mounted) return;
 
-    setState(() {});
+    if (resultat == true) {
+      setState(() {
+        notes.removeWhere(
+          (element) => element.id == note.id,
+        );
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Note supprimée avec succès'),
+        ),
+      );
+    } else {
+      setState(() {});
+    }
   }
 
   @override
@@ -162,67 +176,98 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 10),
 
               Expanded(
-                child: ListView.builder(
-                  itemCount: notes.length,
-                  itemBuilder: (context, index) {
-                    final note = notes[index];
-
-                    return Card(
-                      color: Colors.white,
-                      elevation: 0,
-                      margin: const EdgeInsets.only(bottom: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => afficherDetail(note),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                note.categorie.toUpperCase(),
-                                style: const TextStyle(
-                                  color: AppTheme.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
+                child: notes.isEmpty
+                    ? const Center(
+                        child: Column(
+                          mainAxisAlignment:
+                              MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.note_alt_outlined,
+                              size: 60,
+                              color: AppTheme.secondary,
+                            ),
+                            SizedBox(height: 15),
+                            Text(
+                              'Aucune note disponible',
+                              style: TextStyle(
+                                color: AppTheme.secondary,
+                                fontSize: 16,
                               ),
-
-                              const SizedBox(height: 5),
-
-                              Text(
-                                note.titre,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.textColor,
-                                ),
-                              ),
-
-                              const SizedBox(height: 5),
-
-                              Text(
-                                note.contenu,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-
-                              if (note.favori)
-                                const Icon(
-                                  Icons.star,
-                                  color: AppTheme.primary,
-                                ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Cliquez sur + pour ajouter une note',
+                            ),
+                          ],
                         ),
+                      )
+                    : ListView.builder(
+                        itemCount: notes.length,
+                        itemBuilder: (context, index) {
+                          final note = notes[index];
+
+                          return Card(
+                            color: Colors.white,
+                            elevation: 0,
+                            margin:
+                                const EdgeInsets.only(bottom: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(16),
+                            ),
+                            child: InkWell(
+                              borderRadius:
+                                  BorderRadius.circular(16),
+                              onTap: () => afficherDetail(note),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      note.categorie.toUpperCase(),
+                                      style: const TextStyle(
+                                        color: AppTheme.primary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 5),
+
+                                    Text(
+                                      note.titre,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.textColor,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 5),
+
+                                    Text(
+                                      note.contenu,
+                                      maxLines: 1,
+                                      overflow:
+                                          TextOverflow.ellipsis,
+                                    ),
+
+                                    if (note.favori)
+                                      const Icon(
+                                        Icons.star,
+                                        color: AppTheme.primary,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
+import 'edit_note_screen.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   final Note note;
 
   const DetailScreen({
@@ -10,6 +11,11 @@ class DetailScreen extends StatelessWidget {
     required this.note,
   });
 
+  @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
   String formaterDate(DateTime date) {
     const mois = [
       'janvier',
@@ -29,8 +35,71 @@ class DetailScreen extends StatelessWidget {
     return '${date.day} ${mois[date.month - 1]} ${date.year}';
   }
 
+  Future<void> modifierNote() async {
+    final resultat = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditNoteScreen(
+          note: widget.note,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (resultat == true) {
+      setState(() {});
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Note modifiée avec succès'),
+        ),
+      );
+    }
+  }
+
+  Future<void> supprimerNote() async {
+    final confirmation = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Supprimer la note ?'),
+          content: const Text(
+            'Voulez-vous vraiment supprimer cette note ?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFD95870),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Supprimer'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted) return;
+
+    if (confirmation == true) {
+      Navigator.pop(context, true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final note = widget.note;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppTheme.background,
@@ -146,16 +215,15 @@ class DetailScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: null,
+                    onPressed: modifierNote,
                     icon: const Icon(Icons.edit),
                     label: const Text('Modifier'),
                     style: ElevatedButton.styleFrom(
-                      disabledBackgroundColor: AppTheme.primary,
-                      disabledForegroundColor: Colors.white,
+                      backgroundColor: AppTheme.primary,
+                      foregroundColor: Colors.white,
                       minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                   ),
@@ -165,15 +233,13 @@ class DetailScreen extends StatelessWidget {
 
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: null,
+                    onPressed: supprimerNote,
                     style: ElevatedButton.styleFrom(
-                      disabledBackgroundColor:
-                          const Color(0xFFD95870),
-                      disabledForegroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFD95870),
+                      foregroundColor: Colors.white,
                       minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text('Supprimer'),
