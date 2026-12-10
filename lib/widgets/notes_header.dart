@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
 
-import '../theme/adaptive_colors.dart';
-
 class NotesHeader extends StatelessWidget {
   final int nombreNotes;
   final int nombreFavoris;
   final int nombreNotifications;
 
-  final String nomUtilisateur;
-  final String? photoUtilisateur;
-
   final VoidCallback? onNotifications;
   final VoidCallback? onProfil;
+
+  final String nomUtilisateur;
+  final String? photoUtilisateur;
 
   const NotesHeader({
     super.key,
     required this.nombreNotes,
     required this.nombreFavoris,
     this.nombreNotifications = 0,
-    this.nomUtilisateur = 'Utilisateur',
-    this.photoUtilisateur,
     this.onNotifications,
     this.onProfil,
+    this.nomUtilisateur = 'Utilisateur',
+    this.photoUtilisateur,
   });
 
+  // PRENOM DE L'UTILISATEUR
   String get prenom {
     final nom = nomUtilisateur.trim();
 
@@ -32,53 +31,358 @@ class NotesHeader extends StatelessWidget {
     return nom.split(RegExp(r'\s+')).first;
   }
 
+  // INITIALES DU PROFIL
   String get initiales {
     final mots = nomUtilisateur
         .trim()
         .split(RegExp(r'\s+'))
-        .where((mot) => mot.isNotEmpty);
+        .where((mot) => mot.isNotEmpty)
+        .take(2);
 
-    if (mots.isEmpty) return 'U';
+    final resultat = mots
+        .map((mot) => mot.characters.first.toUpperCase())
+        .join();
 
-    return mots.take(2).map((mot) => mot.characters.first.toUpperCase()).join();
+    return resultat.isEmpty ? 'U' : resultat;
   }
 
-  // COMPTEURS
-  Widget compteur(String titre, int nombre, IconData icon) {
+  // MESSAGE SELON L'HEURE
+  String get salutation {
+    final heure = DateTime.now().hour;
+
+    if (heure < 18) {
+      return 'Bonjour';
+    }
+
+    return 'Bonsoir';
+  }
+
+  // DATE DU JOUR
+  String get dateDuJour {
+    final date = DateTime.now();
+
+    const jours = [
+      'Lundi',
+      'Mardi',
+      'Mercredi',
+      'Jeudi',
+      'Vendredi',
+      'Samedi',
+      'Dimanche',
+    ];
+
+    const mois = [
+      'janvier',
+      'février',
+      'mars',
+      'avril',
+      'mai',
+      'juin',
+      'juillet',
+      'août',
+      'septembre',
+      'octobre',
+      'novembre',
+      'décembre',
+    ];
+
+    return '${jours[date.weekday - 1]} '
+        '${date.day} ${mois[date.month - 1]}';
+  }
+
+  // COMPTEUR ANIME
+  Widget compteur(String titre, int nombre, IconData icone) {
     return Container(
       padding: const EdgeInsets.all(12),
 
       decoration: BoxDecoration(
-        color: const Color(0x35FFFFFF),
+        color: Colors.white.withValues(alpha: 0.14),
 
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
 
-        border: Border.all(color: const Color(0x40FFFFFF)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
       ),
 
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
-          Icon(icon, color: Colors.white, size: 24),
+          Icon(icone, color: Colors.white, size: 23),
 
-          const SizedBox(width: 10),
+          const SizedBox(height: 12),
 
-          Expanded(
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: nombre.toDouble()),
+
+            duration: const Duration(milliseconds: 700),
+
+            curve: Curves.easeOutCubic,
+
+            builder: (context, valeur, child) {
+              return Text(
+                '${valeur.round()}',
+
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              );
+            },
+          ),
+
+          Text(
+            titre,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // PHOTO DU PROFIL
+  Widget creerAvatar() {
+    final photo = photoUtilisateur;
+
+    final possedePhoto = photo != null && photo.isNotEmpty;
+
+    return Tooltip(
+      message: 'Mon profil',
+
+      child: InkWell(
+        onTap: onProfil,
+        borderRadius: BorderRadius.circular(50),
+
+        child: Container(
+          padding: const EdgeInsets.all(3),
+
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+
+            border: Border.all(color: const Color(0xFF9B7DF5), width: 2),
+          ),
+
+          child: CircleAvatar(
+            radius: 24,
+            backgroundColor: const Color(0xFFE7DFFF),
+
+            foregroundImage: possedePhoto ? NetworkImage(photo) : null,
+
+            onForegroundImageError: possedePhoto
+                ? (error, stackTrace) {}
+                : null,
+
+            child: Text(
+              initiales,
+
+              style: const TextStyle(
+                color: Color(0xFF6549D6),
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // BANDEAU PRINCIPAL
+  Widget creerBandeau() {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+
+        gradient: const LinearGradient(
+          colors: [Color(0xFF5544D8), Color(0xFF7863E9), Color(0xFF9B7DF5)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7863E9).withValues(alpha: 0.25),
+
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+
+      child: Stack(
+        children: [
+          // IMAGE DE FOND
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0.12,
+
+              child: Image.asset(
+                'assets/images/background.jpg',
+                fit: BoxFit.cover,
+
+                errorBuilder: (context, error, stack) {
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+
+          // DECORATION
+          Positioned(
+            top: -45,
+            right: -35,
+
+            child: Container(
+              width: 180,
+              height: 180,
+
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: -60,
+            left: -50,
+
+            child: Container(
+              width: 170,
+              height: 170,
+
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(22),
+
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
-                Text(
-                  '$nombre',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+
+                        children: [
+                          Text(
+                            'TON ESPACE PRODUCTIVITÉ',
+
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+
+                              fontSize: 10,
+                              letterSpacing: 1.1,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          const Text(
+                            'Tes idées,\nsans limites.',
+
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 29,
+                              height: 1.15,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.7,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          Text(
+                            'Écris aujourd’hui. Inspire demain.',
+
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.88),
+
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Transform.rotate(
+                      angle: -0.15,
+
+                      child: Container(
+                        width: 75,
+                        height: 90,
+
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.17),
+
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+
+                        child: const Icon(
+                          Icons.auto_stories_rounded,
+                          color: Colors.white,
+                          size: 48,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
 
-                Text(
-                  titre,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                const SizedBox(height: 25),
+
+                // STATISTIQUES
+                Row(
+                  children: [
+                    Expanded(
+                      child: compteur(
+                        'Notes',
+                        nombreNotes,
+                        Icons.description_outlined,
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: compteur(
+                        'Favoris',
+                        nombreFavoris,
+                        Icons.star_outline_rounded,
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: compteur(
+                        'Alertes',
+                        nombreNotifications,
+                        Icons.notifications_outlined,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -88,19 +392,28 @@ class NotesHeader extends StatelessWidget {
     );
   }
 
+  // INTERFACE PRINCIPALE
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    final theme = Theme.of(context);
 
-    final photo = photoUtilisateur;
+    final sombre = theme.brightness == Brightness.dark;
 
-    final possedePhoto = photo != null && photo.isNotEmpty;
+    final couleurTexte = sombre
+        ? const Color(0xFFF4F2FF)
+        : const Color(0xFF24213A);
+
+    final couleurSecondaire = sombre
+        ? const Color(0xFFB8B6CC)
+        : const Color(0xFF77738B);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+
       children: [
+        // LOGO ET NOTIFICATIONS
         Row(
           children: [
-            // LOGO
             Container(
               width: 48,
               height: 48,
@@ -110,7 +423,7 @@ class NotesHeader extends StatelessWidget {
                   colors: [Color(0xFF5544D8), Color(0xFF9B7DF5)],
                 ),
 
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               ),
 
               child: const Icon(
@@ -120,7 +433,7 @@ class NotesHeader extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
 
             Expanded(
               child: Column(
@@ -131,35 +444,33 @@ class NotesHeader extends StatelessWidget {
                     'NotesApp',
 
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AdaptiveColors.text,
+                      color: couleurTexte,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
                     ),
                   ),
 
                   Text(
                     'Ton espace personnel',
 
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AdaptiveColors.secondary,
-                    ),
+                    style: TextStyle(color: couleurSecondaire, fontSize: 12),
                   ),
                 ],
               ),
             ),
 
-            // CLOCHE DE NOTIFICATIONS
             Container(
               decoration: BoxDecoration(
-                color: AdaptiveColors.surface,
+                color: sombre
+                    ? const Color(0xFF25283D)
+                    : const Color(0xFFEDE9FF),
 
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               ),
 
               child: IconButton(
                 tooltip: 'Notifications',
-
                 onPressed: onNotifications,
 
                 icon: Badge(
@@ -167,50 +478,14 @@ class NotesHeader extends StatelessWidget {
 
                   backgroundColor: const Color(0xFFEF4444),
 
-                  textColor: Colors.white,
-
                   label: Text(
                     nombreNotifications > 99 ? '99+' : '$nombreNotifications',
                   ),
 
-                  child: Icon(
+                  child: const Icon(
                     Icons.notifications_none_rounded,
-                    color: AdaptiveColors.primary,
-                    size: 28,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(width: 10),
-
-            // PHOTO DE PROFIL
-            Tooltip(
-              message: 'Mon profil',
-
-              child: InkWell(
-                borderRadius: BorderRadius.circular(30),
-
-                onTap: onProfil,
-
-                child: CircleAvatar(
-                  radius: 23,
-
-                  backgroundColor: const Color(0xFFECEAFF),
-
-                  foregroundImage: possedePhoto ? NetworkImage(photo) : null,
-
-                  onForegroundImageError: possedePhoto
-                      ? (error, stackTrace) {}
-                      : null,
-
-                  child: Text(
-                    initiales,
-
-                    style: const TextStyle(
-                      color: Color(0xFF6D5CE8),
-                      fontWeight: FontWeight.bold,
-                    ),
+                    color: Color(0xFF9B7DF5),
+                    size: 27,
                   ),
                 ),
               ),
@@ -218,129 +493,60 @@ class NotesHeader extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: 25),
+        const SizedBox(height: 28),
 
-        // BANDEAU PRINCIPAL
-        Container(
-          width: double.infinity,
+        // MESSAGE PERSONNALISE
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
 
-          clipBehavior: Clip.antiAlias,
+                children: [
+                  Text(
+                    dateDuJour.toUpperCase(),
 
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(25),
-
-            color: const Color(0xFF5544D8),
-
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x406D5CE8),
-                blurRadius: 25,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/background.jpg',
-
-                  fit: BoxFit.cover,
-
-                  errorBuilder: (context, error, stack) {
-                    return const ColoredBox(color: Color(0xFF5544D8));
-                  },
-                ),
-              ),
-
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xEE302080),
-                        Color(0xB05544D8),
-                        Color(0x406D5CE8),
-                      ],
+                    style: TextStyle(
+                      color: couleurSecondaire,
+                      fontSize: 11,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
+
+                  const SizedBox(height: 8),
+
+                  Text(
+                    '$salutation, $prenom ! 👋',
+
+                    style: TextStyle(
+                      color: couleurTexte,
+                      fontSize: 27,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.7,
+                    ),
+                  ),
+
+                  const SizedBox(height: 5),
+
+                  Text(
+                    'Prêt à capturer de nouvelles idées ?',
+
+                    style: TextStyle(color: couleurSecondaire, fontSize: 13),
+                  ),
+                ],
               ),
+            ),
 
-              Padding(
-                padding: const EdgeInsets.all(22),
+            const SizedBox(width: 10),
 
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    const Text(
-                      'TON ESPACE PRODUCTIVITÉ',
-
-                      style: TextStyle(
-                        color: Color(0xFFEDE9FE),
-                        fontSize: 11,
-                        letterSpacing: 1.3,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    // NOM DYNAMIQUE
-                    Text(
-                      'Bonjour $prenom !',
-
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 29,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    const Text(
-                      'Chaque grande idée commence '
-                      'par une note.',
-
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-
-                    const SizedBox(height: 25),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: compteur(
-                            'Mes notes',
-                            nombreNotes,
-                            Icons.description_outlined,
-                          ),
-                        ),
-
-                        const SizedBox(width: 12),
-
-                        Expanded(
-                          child: compteur(
-                            'Favoris',
-                            nombreFavoris,
-                            Icons.star_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            creerAvatar(),
+          ],
         ),
+
+        const SizedBox(height: 22),
+
+        creerBandeau(),
       ],
     );
   }
