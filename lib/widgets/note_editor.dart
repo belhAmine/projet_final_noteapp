@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import 'formatted_note.dart';
+import 'photo_picker.dart';
 
 class NoteEditor extends StatefulWidget {
   final Note? note;
@@ -22,6 +23,8 @@ class _NoteEditorState extends State<NoteEditor> {
   late TextEditingController contenuController;
   late String categorie;
   late bool favori;
+  late List<String> photoIds;
+  bool photoEnCours = false;
 
   final FocusNode contenuFocus = FocusNode();
 
@@ -47,6 +50,7 @@ class _NoteEditorState extends State<NoteEditor> {
 
     categorie = widget.note?.categorie ?? 'Études';
     favori = widget.note?.favori ?? false;
+    photoIds = List<String>.of(widget.note?.photoIds ?? []);
   }
 
   @override
@@ -101,11 +105,14 @@ class _NoteEditorState extends State<NoteEditor> {
 
   // Enregistrer la nouvelle note ou les modifications.
   void enregistrer() {
+    if (photoEnCours) return;
     if (!formKey.currentState!.validate()) return;
 
-    if (contenuController.text.trim().isEmpty) {
+    if (contenuController.text.trim().isEmpty && photoIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Veuillez saisir un contenu')),
+        const SnackBar(
+          content: Text('Veuillez saisir un contenu ou ajouter une photo'),
+        ),
       );
       return;
     }
@@ -117,6 +124,7 @@ class _NoteEditorState extends State<NoteEditor> {
       categorie: categorie,
       date: widget.note?.date ?? DateTime.now(),
       favori: favori,
+      photoIds: List<String>.of(photoIds),
     );
 
     Navigator.pop(context, note);
@@ -440,6 +448,20 @@ class _NoteEditorState extends State<NoteEditor> {
 
                   const SizedBox(height: 22),
 
+                  PhotoPicker(
+                    photoIds: photoIds,
+                    onChanged: (photos) {
+                      setState(() => photoIds = photos);
+                    },
+                    onBusyChanged: (enCours) {
+                      if (mounted) {
+                        setState(() => photoEnCours = enCours);
+                      }
+                    },
+                  ),
+
+                  const SizedBox(height: 22),
+
                   Material(
                     color: AdaptiveColors.surface,
                     borderRadius: BorderRadius.circular(16),
@@ -465,7 +487,7 @@ class _NoteEditorState extends State<NoteEditor> {
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton.icon(
-                      onPressed: enregistrer,
+                      onPressed: photoEnCours ? null : enregistrer,
                       icon: const Icon(Icons.save_outlined),
                       label: Text(
                         modification

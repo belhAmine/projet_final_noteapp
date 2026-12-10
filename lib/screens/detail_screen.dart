@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import '../widgets/formatted_note.dart';
+import '../widgets/note_photo.dart';
 import 'edit_note_screen.dart';
 
 class DetailScreen extends StatefulWidget {
@@ -145,6 +146,7 @@ class _DetailScreenState extends State<DetailScreen> {
         widget.note.contenu = resultat.contenu;
         widget.note.categorie = resultat.categorie;
         widget.note.favori = resultat.favori;
+        widget.note.photoIds = List<String>.of(resultat.photoIds);
       });
 
       afficherMessage('Note modifiée avec succès');
@@ -356,6 +358,48 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
+  Widget afficherPhotos() {
+    if (widget.note.photoIds.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AdaptiveColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.photo_library_outlined, color: couleurCategorie()),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Photos jointes (${widget.note.photoIds.length})',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...widget.note.photoIds.map(
+            (photoId) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: NotePhoto(key: ValueKey(photoId), photoId: photoId),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget creerContenu() {
     final note = widget.note;
 
@@ -459,6 +503,11 @@ class _DetailScreenState extends State<DetailScreen> {
                 const SizedBox(height: 25),
 
                 creerContenu(),
+
+                if (note.photoIds.isNotEmpty) ...[
+                  const SizedBox(height: 25),
+                  afficherPhotos(),
+                ],
 
                 const SizedBox(height: 25),
               ],

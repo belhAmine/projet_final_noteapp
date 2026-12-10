@@ -395,6 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final ancienContenu = note.contenu;
     final ancienneCategorie = note.categorie;
     final ancienFavori = note.favori;
+    final anciennesPhotos = jsonEncode(note.photoIds);
 
     final resultat = await Navigator.push<bool>(
       context,
@@ -428,7 +429,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final modification =
         ancienTitre != note.titre ||
         ancienContenu != note.contenu ||
-        ancienneCategorie != note.categorie;
+        ancienneCategorie != note.categorie ||
+        anciennesPhotos != jsonEncode(note.photoIds);
 
     final favoriModifie = ancienFavori != note.favori;
 
