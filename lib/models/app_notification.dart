@@ -23,9 +23,7 @@ class AppNotification {
     };
   }
 
-  factory AppNotification.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory AppNotification.fromJson(Map<String, dynamic> json) {
     return AppNotification(
       titre: json['titre'] as String,
       message: json['message'] as String,

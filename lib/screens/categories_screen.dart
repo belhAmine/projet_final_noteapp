@@ -1,4 +1,7 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
+
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 
@@ -35,6 +38,7 @@ class CategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -52,12 +56,12 @@ class CategoriesScreen extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            const Text(
+            Text(
               'Catégories',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textColor,
+                color: AdaptiveColors.text,
               ),
             ),
 
@@ -66,8 +70,8 @@ class CategoriesScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Toutes les notes • ${notes.length}',
-                    style: const TextStyle(
-                      color: AppTheme.secondary,
+                    style: TextStyle(
+                      color: AdaptiveColors.secondary,
                       fontSize: 13,
                     ),
                   ),
@@ -98,7 +102,7 @@ class CategoriesScreen extends StatelessWidget {
                   final categorie = categories[index];
 
                   return Card(
-                    color: Colors.white,
+                    color: AdaptiveColors.surface,
                     elevation: 0,
                     margin: const EdgeInsets.only(bottom: 13),
                     shape: RoundedRectangleBorder(
@@ -109,8 +113,8 @@ class CategoriesScreen extends StatelessWidget {
 
                       title: Text(
                         categorie,
-                        style: const TextStyle(
-                          color: AppTheme.textColor,
+                        style: TextStyle(
+                          color: AdaptiveColors.text,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),

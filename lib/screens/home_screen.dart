@@ -1,3 +1,6 @@
+import '../theme/adaptive_colors.dart';
+import '../widgets/theme_button.dart';
+
 import 'package:flutter/material.dart';
 
 import '../services/reminder_service.dart';
@@ -404,7 +407,7 @@ class _HomeScreenState extends State<HomeScreen> {
         label: Text(titre),
         selected: selectionnee,
         selectedColor: AppTheme.primary,
-        backgroundColor: Colors.white,
+        backgroundColor: AdaptiveColors.surface,
         showCheckmark: false,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -424,9 +427,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final liste = notesFiltrees;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFF0ECFF), Color(0xFFF7F8FD), Color(0xFFFFFFFF)],
+          colors: [
+            AdaptiveColors.surfaceSecondaire,
+            AdaptiveColors.background,
+            AdaptiveColors.surface,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -483,7 +490,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   )
                                 : null,
                             filled: true,
-                            fillColor: Colors.white,
+                            fillColor: AdaptiveColors.surface,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(18),
                               borderSide: BorderSide.none,
@@ -516,8 +523,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 rechercheController.text.trim().isNotEmpty
                                     ? 'Résultats'
                                     : 'Mes notes',
-                                style: const TextStyle(
-                                  color: AppTheme.textColor,
+                                style: TextStyle(
+                                  color: AdaptiveColors.text,
                                   fontSize: 23,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -619,6 +626,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     if (chargement) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator(color: AppTheme.primary)),
@@ -648,6 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('NotesApp'),
         actions: [
+          const ThemeButton(),
           IconButton(
             tooltip: 'Rappels',
             icon: const Icon(Icons.alarm_rounded),
@@ -675,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> {
           : null,
 
       bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AdaptiveColors.surface,
         selectedIndex: selectedIndex,
         indicatorColor: const Color(0xFFECEAFF),
         onDestinationSelected: changerPage,

@@ -1,5 +1,8 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import '../widgets/formatted_note.dart';
@@ -8,10 +11,7 @@ import 'edit_note_screen.dart';
 class DetailScreen extends StatefulWidget {
   final Note note;
 
-  const DetailScreen({
-    super.key,
-    required this.note,
-  });
+  const DetailScreen({super.key, required this.note});
 
   @override
   State<DetailScreen> createState() => _DetailScreenState();
@@ -54,10 +54,18 @@ class _DetailScreenState extends State<DetailScreen> {
 
   String formaterDate(DateTime date) {
     const mois = [
-      'janvier', 'février', 'mars',
-      'avril', 'mai', 'juin',
-      'juillet', 'août', 'septembre',
-      'octobre', 'novembre', 'décembre',
+      'janvier',
+      'février',
+      'mars',
+      'avril',
+      'mai',
+      'juin',
+      'juillet',
+      'août',
+      'septembre',
+      'octobre',
+      'novembre',
+      'décembre',
     ];
 
     return '${date.day} ${mois[date.month - 1]} ${date.year}';
@@ -85,31 +93,19 @@ class _DetailScreenState extends State<DetailScreen> {
         content: Text(message),
         backgroundColor: const Color(0xFF273152),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     );
   }
 
   Future<void> copierNote() async {
     try {
-      final texte = widget.note.contenu
-          .replaceAllMapped(
-            RegExp(
-              r'\*\*(.+?)\*\*|\*(.+?)\*|<u>(.+?)</u>',
-              dotAll: true,
-            ),
-            (match) =>
-                match.group(1) ??
-                match.group(2) ??
-                match.group(3) ??
-                '',
-          );
-
-      await Clipboard.setData(
-        ClipboardData(text: texte),
+      final texte = widget.note.contenu.replaceAllMapped(
+        RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|<u>(.+?)</u>', dotAll: true),
+        (match) => match.group(1) ?? match.group(2) ?? match.group(3) ?? '',
       );
+
+      await Clipboard.setData(ClipboardData(text: texte));
 
       if (!mounted) return;
 
@@ -137,9 +133,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final resultat = await Navigator.push<Note>(
       context,
       MaterialPageRoute(
-        builder: (context) => EditNoteScreen(
-          note: widget.note,
-        ),
+        builder: (context) => EditNoteScreen(note: widget.note),
       ),
     );
 
@@ -163,9 +157,7 @@ class _DetailScreenState extends State<DetailScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Supprimer la note ?'),
-          content: Text(
-            'Voulez-vous supprimer "${widget.note.titre}" ?',
-          ),
+          content: Text('Voulez-vous supprimer "${widget.note.titre}" ?'),
           actions: [
             TextButton(
               onPressed: () {
@@ -195,11 +187,7 @@ class _DetailScreenState extends State<DetailScreen> {
     }
   }
 
-  Widget statistique(
-    IconData icon,
-    String valeur,
-    String titre,
-  ) {
+  Widget statistique(IconData icon, String valeur, String titre) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -212,23 +200,19 @@ class _DetailScreenState extends State<DetailScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   valeur,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AdaptiveColors.surface,
                     fontWeight: FontWeight.bold,
                     fontSize: 17,
                   ),
                 ),
                 Text(
                   titre,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: AdaptiveColors.surface, fontSize: 11),
                 ),
               ],
             ),
@@ -272,10 +256,7 @@ class _DetailScreenState extends State<DetailScreen> {
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    couleur.withAlpha(248),
-                    couleur.withAlpha(215),
-                  ],
+                  colors: [couleur.withAlpha(248), couleur.withAlpha(215)],
                 ),
               ),
             ),
@@ -284,8 +265,7 @@ class _DetailScreenState extends State<DetailScreen> {
           Padding(
             padding: const EdgeInsets.all(22),
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -293,12 +273,11 @@ class _DetailScreenState extends State<DetailScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: const Color(0x35FFFFFF),
-                        borderRadius:
-                            BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
                         iconeCategorie(),
-                        color: Colors.white,
+                        color: AdaptiveColors.surface,
                         size: 30,
                       ),
                     ),
@@ -306,8 +285,8 @@ class _DetailScreenState extends State<DetailScreen> {
                     Expanded(
                       child: Text(
                         note.categorie.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AdaptiveColors.surface,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.5,
                         ),
@@ -320,8 +299,8 @@ class _DetailScreenState extends State<DetailScreen> {
 
                 Text(
                   note.titre,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AdaptiveColors.surface,
                     fontSize: 29,
                     fontWeight: FontWeight.bold,
                   ),
@@ -331,18 +310,16 @@ class _DetailScreenState extends State<DetailScreen> {
 
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_month_rounded,
-                      color: Colors.white,
+                      color: AdaptiveColors.surface,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         formaterDate(note.date),
-                        style: const TextStyle(
-                          color: Colors.white,
-                        ),
+                        style: const TextStyle(color: Colors.white),
                       ),
                     ),
                   ],
@@ -386,7 +363,7 @@ class _DetailScreenState extends State<DetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AdaptiveColors.surface,
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
@@ -401,39 +378,28 @@ class _DetailScreenState extends State<DetailScreen> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.description_outlined,
-                color: couleurCategorie(),
-              ),
+              Icon(Icons.description_outlined, color: couleurCategorie()),
 
               const SizedBox(width: 10),
 
               const Expanded(
                 child: Text(
                   'Ma note',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
 
               IconButton(
                 tooltip: 'Copier le contenu',
                 onPressed: copierNote,
-                icon: Icon(
-                  Icons.copy_rounded,
-                  color: couleurCategorie(),
-                ),
+                icon: Icon(Icons.copy_rounded, color: couleurCategorie()),
               ),
             ],
           ),
 
           const Divider(height: 30),
 
-          FormattedNote(
-            contenu: note.contenu,
-          ),
+          FormattedNote(contenu: note.contenu),
 
           const SizedBox(height: 25),
 
@@ -442,18 +408,10 @@ class _DetailScreenState extends State<DetailScreen> {
           TextButton.icon(
             onPressed: changerFavori,
             icon: Icon(
-              note.favori
-                  ? Icons.star_rounded
-                  : Icons.star_border_rounded,
-              color: note.favori
-                  ? Colors.orange
-                  : AppTheme.primary,
+              note.favori ? Icons.star_rounded : Icons.star_border_rounded,
+              color: note.favori ? Colors.orange : AppTheme.primary,
             ),
-            label: Text(
-              note.favori
-                  ? 'Note favorite'
-                  : 'Ajouter aux favoris',
-            ),
+            label: Text(note.favori ? 'Note favorite' : 'Ajouter aux favoris'),
           ),
         ],
       ),
@@ -462,20 +420,18 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final note = widget.note;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F3FC),
+      backgroundColor: AdaptiveColors.background,
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F3FC),
+        backgroundColor: AdaptiveColors.background,
         centerTitle: true,
         title: const Text(
           'Détails de la note',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 17,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
         ),
         actions: [
           IconButton(
@@ -484,9 +440,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 ? 'Retirer des favoris'
                 : 'Ajouter aux favoris',
             icon: Icon(
-              note.favori
-                  ? Icons.star_rounded
-                  : Icons.star_border_rounded,
+              note.favori ? Icons.star_rounded : Icons.star_border_rounded,
               color: AppTheme.primary,
             ),
           ),
@@ -495,9 +449,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 760,
-          ),
+          constraints: const BoxConstraints(maxWidth: 760),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(22),
             child: Column(
@@ -517,7 +469,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
       bottomNavigationBar: SafeArea(
         child: Container(
-          color: Colors.white,
+          color: AdaptiveColors.surface,
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
@@ -532,8 +484,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     minimumSize: const Size(0, 54),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                 ),
@@ -547,23 +498,17 @@ class _DetailScreenState extends State<DetailScreen> {
                 child: ElevatedButton(
                   onPressed: supprimerNote,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        const Color(0xFFFCE4E8),
-                    foregroundColor:
-                        const Color(0xFFD95870),
+                    backgroundColor: const Color(0xFFFCE4E8),
+                    foregroundColor: const Color(0xFFD95870),
                     padding: EdgeInsets.zero,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: const Tooltip(
                     message: 'Supprimer la note',
-                    child: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 26,
-                    ),
+                    child: Icon(Icons.delete_outline_rounded, size: 26),
                   ),
                 ),
               ),

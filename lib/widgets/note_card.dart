@@ -1,4 +1,7 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
+
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 
@@ -50,12 +53,13 @@ class NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final couleur = couleurCategorie();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AdaptiveColors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -81,17 +85,12 @@ class NoteCard extends StatelessWidget {
                     color: couleur.withAlpha(28),
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Icon(
-                    iconeCategorie(),
-                    color: couleur,
-                    size: 28,
-                  ),
+                  child: Icon(iconeCategorie(), color: couleur, size: 28),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         note.categorie.toUpperCase(),
@@ -106,9 +105,9 @@ class NoteCard extends StatelessWidget {
                         note.titre,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
-                          color: AppTheme.textColor,
+                          color: AdaptiveColors.text,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -117,8 +116,8 @@ class NoteCard extends StatelessWidget {
                         note.contenu,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppTheme.secondary,
+                        style: TextStyle(
+                          color: AdaptiveColors.secondary,
                           fontSize: 13,
                         ),
                       ),
@@ -127,8 +126,8 @@ class NoteCard extends StatelessWidget {
                         '${note.date.day}/'
                         '${note.date.month}/'
                         '${note.date.year}',
-                        style: const TextStyle(
-                          color: AppTheme.secondary,
+                        style: TextStyle(
+                          color: AdaptiveColors.secondary,
                           fontSize: 10,
                         ),
                       ),

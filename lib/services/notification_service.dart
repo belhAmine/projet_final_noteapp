@@ -1,11 +1,12 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/app_notification.dart';
 
 class NotificationService extends ChangeNotifier {
-  final SharedPreferencesAsync prefs =
-      SharedPreferencesAsync();
+  final SharedPreferencesAsync prefs = SharedPreferencesAsync();
 
   static const String cle = 'notes_app_notifications';
 
@@ -15,8 +16,7 @@ class NotificationService extends ChangeNotifier {
 
   bool erreurSauvegarde = false;
 
-  List<AppNotification> get notifications =>
-      List.unmodifiable(_notifications);
+  List<AppNotification> get notifications => List.unmodifiable(_notifications);
 
   int get nombreNonLues {
     return _notifications.where((n) => !n.lue).length;
@@ -43,9 +43,7 @@ class NotificationService extends ChangeNotifier {
   }
 
   Future<void> sauvegarder() {
-    final texte = jsonEncode(
-      _notifications.map((n) => n.toJson()).toList(),
-    );
+    final texte = jsonEncode(_notifications.map((n) => n.toJson()).toList());
 
     _attente = _attente.then((_) async {
       try {
@@ -86,9 +84,7 @@ class NotificationService extends ChangeNotifier {
     await sauvegarder();
   }
 
-  Future<void> marquerCommeLue(
-    AppNotification notification,
-  ) async {
+  Future<void> marquerCommeLue(AppNotification notification) async {
     notification.lue = true;
 
     notifyListeners();

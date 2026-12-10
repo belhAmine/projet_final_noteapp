@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import '../theme/adaptive_colors.dart';
+
+import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -13,9 +16,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onDeleteAll,
   });
 
-  Future<void> confirmerSuppression(
-    BuildContext context,
-  ) async {
+  Future<void> confirmerSuppression(BuildContext context) async {
     final confirmation = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -65,8 +66,7 @@ class SettingsScreen extends StatelessWidget {
         size: 50,
         color: AppTheme.primary,
       ),
-      applicationLegalese:
-          'DÃ©veloppÃ© par Amine Belhenniche',
+      applicationLegalese: 'DÃ©veloppÃ© par Amine Belhenniche',
       children: [
         const SizedBox(height: 15),
 
@@ -77,9 +77,7 @@ class SettingsScreen extends StatelessWidget {
 
         const SizedBox(height: 10),
 
-        const Text(
-          'Projet final - DÃ©veloppement dâ€™applications',
-        ),
+        const Text('Projet final - DÃ©veloppement dâ€™applications'),
 
         const Text('CollÃ¨ge BorÃ©al'),
 
@@ -90,12 +88,10 @@ class SettingsScreen extends StatelessWidget {
 
   Widget creerCarte(Widget enfant) {
     return Card(
-      color: Colors.white,
+      color: AdaptiveColors.surface,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 20),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: enfant,
@@ -105,6 +101,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(22),
@@ -120,12 +117,12 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          const Text(
+          Text(
             'ParamÃ¨tres',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textColor,
+              color: AdaptiveColors.text,
             ),
           ),
 
@@ -133,11 +130,11 @@ class SettingsScreen extends StatelessWidget {
 
           creerCarte(
             SwitchListTile(
-              title: const Text(
+              title: Text(
                 'Notifications',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textColor,
+                  color: AdaptiveColors.text,
                 ),
               ),
               value: notifications,
@@ -148,11 +145,11 @@ class SettingsScreen extends StatelessWidget {
 
           creerCarte(
             ListTile(
-              title: const Text(
+              title: Text(
                 'Supprimer toutes les notes',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textColor,
+                  color: AdaptiveColors.text,
                 ),
               ),
 
@@ -169,11 +166,11 @@ class SettingsScreen extends StatelessWidget {
 
           creerCarte(
             ListTile(
-              title: const Text(
+              title: Text(
                 'Ã€ propos',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textColor,
+                  color: AdaptiveColors.text,
                 ),
               ),
 

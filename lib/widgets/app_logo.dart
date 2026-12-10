@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class AppLogo extends StatelessWidget {
   final double size;
 
-  const AppLogo({
-    super.key,
-    this.size = 100,
-  });
+  const AppLogo({super.key, this.size = 100});
 
   @override
   Widget build(BuildContext context) {
@@ -15,10 +12,7 @@ class AppLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Colors.white,
-            Color(0xFFE9DFFF),
-          ],
+          colors: [Colors.white, Color(0xFFE9DFFF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -64,23 +58,11 @@ class LogoPainter extends CustomPainter {
     );
 
     // Lignes du carnet.
-    canvas.drawLine(
-      const Offset(31, 29),
-      const Offset(65, 29),
-      contour,
-    );
+    canvas.drawLine(const Offset(31, 29), const Offset(65, 29), contour);
 
-    canvas.drawLine(
-      const Offset(31, 44),
-      const Offset(61, 44),
-      contour,
-    );
+    canvas.drawLine(const Offset(31, 44), const Offset(61, 44), contour);
 
-    canvas.drawLine(
-      const Offset(31, 59),
-      const Offset(48, 59),
-      contour,
-    );
+    canvas.drawLine(const Offset(31, 59), const Offset(48, 59), contour);
 
     // Crayon.
     final crayon = Path()

@@ -9,8 +9,6 @@ class AppTheme {
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: background,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: primary,
-    ),
+    colorScheme: ColorScheme.fromSeed(seedColor: primary),
   );
 }

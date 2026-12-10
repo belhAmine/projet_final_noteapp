@@ -1,4 +1,7 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
+
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import 'formatted_note.dart';
@@ -6,10 +9,7 @@ import 'formatted_note.dart';
 class NoteEditor extends StatefulWidget {
   final Note? note;
 
-  const NoteEditor({
-    super.key,
-    this.note,
-  });
+  const NoteEditor({super.key, this.note});
 
   @override
   State<NoteEditor> createState() => _NoteEditorState();
@@ -41,13 +41,9 @@ class _NoteEditorState extends State<NoteEditor> {
   void initState() {
     super.initState();
 
-    titreController = TextEditingController(
-      text: widget.note?.titre ?? '',
-    );
+    titreController = TextEditingController(text: widget.note?.titre ?? '');
 
-    contenuController = TextEditingController(
-      text: widget.note?.contenu ?? '',
-    );
+    contenuController = TextEditingController(text: widget.note?.contenu ?? '');
 
     categorie = widget.note?.categorie ?? 'Études';
     favori = widget.note?.favori ?? false;
@@ -74,13 +70,9 @@ class _NoteEditorState extends State<NoteEditor> {
     final texte = contenuController.text;
     final selection = contenuController.selection;
 
-    final start = selection.isValid
-        ? selection.start
-        : texte.length;
+    final start = selection.isValid ? selection.start : texte.length;
 
-    final end = selection.isValid
-        ? selection.end
-        : texte.length;
+    final end = selection.isValid ? selection.end : texte.length;
 
     final texteSelectionne = start == end
         ? 'texte'
@@ -96,8 +88,7 @@ class _NoteEditorState extends State<NoteEditor> {
       text: nouveauTexte,
       selection: TextSelection(
         baseOffset: start + debut.length,
-        extentOffset:
-            start + debut.length + texteSelectionne.length,
+        extentOffset: start + debut.length + texteSelectionne.length,
       ),
     );
 
@@ -114,16 +105,13 @@ class _NoteEditorState extends State<NoteEditor> {
 
     if (contenuController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez saisir un contenu'),
-        ),
+        const SnackBar(content: Text('Veuillez saisir un contenu')),
       );
       return;
     }
 
     final note = Note(
-      id: widget.note?.id ??
-          DateTime.now().microsecondsSinceEpoch,
+      id: widget.note?.id ?? DateTime.now().microsecondsSinceEpoch,
       titre: titreController.text.trim(),
       contenu: contenuController.text.trim(),
       categorie: categorie,
@@ -139,8 +127,8 @@ class _NoteEditorState extends State<NoteEditor> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         titre,
-        style: const TextStyle(
-          color: AppTheme.secondary,
+        style: TextStyle(
+          color: AdaptiveColors.secondary,
           fontSize: 12,
           letterSpacing: 1.1,
           fontWeight: FontWeight.bold,
@@ -155,10 +143,7 @@ class _NoteEditorState extends State<NoteEditor> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF5544D8),
-            Color(0xFF9B7DF5),
-          ],
+          colors: [Color(0xFF5544D8), Color(0xFF9B7DF5)],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
@@ -173,30 +158,23 @@ class _NoteEditorState extends State<NoteEditor> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            modification
-                ? Icons.edit_note_rounded
-                : Icons.auto_stories_rounded,
-            color: Colors.white,
+            modification ? Icons.edit_note_rounded : Icons.auto_stories_rounded,
+            color: AdaptiveColors.surface,
             size: 42,
           ),
           const SizedBox(height: 12),
           Text(
-            modification
-                ? 'Améliore tes idées'
-                : 'Capture tes idées',
-            style: const TextStyle(
-              color: Colors.white,
+            modification ? 'Améliore tes idées' : 'Capture tes idées',
+            style: TextStyle(
+              color: AdaptiveColors.surface,
               fontSize: 26,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Un espace pour écrire, réfléchir et créer.',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: AdaptiveColors.surface, fontSize: 13),
           ),
         ],
       ),
@@ -214,21 +192,17 @@ class _NoteEditorState extends State<NoteEditor> {
           avatar: Icon(
             item.value,
             size: 19,
-            color: selectionnee
-                ? Colors.white
-                : AppTheme.primary,
+            color: selectionnee ? Colors.white : AppTheme.primary,
           ),
           label: Text(item.key),
           selected: selectionnee,
           selectedColor: AppTheme.primary,
-          backgroundColor: Colors.white,
+          backgroundColor: AdaptiveColors.surface,
           showCheckmark: false,
           side: BorderSide.none,
           labelStyle: TextStyle(
             fontWeight: FontWeight.w600,
-            color: selectionnee
-                ? Colors.white
-                : AppTheme.textColor,
+            color: selectionnee ? Colors.white : AdaptiveColors.text,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -243,25 +217,18 @@ class _NoteEditorState extends State<NoteEditor> {
     );
   }
 
-  Widget boutonOutil(
-    IconData icon,
-    String tooltip,
-    VoidCallback action,
-  ) {
+  Widget boutonOutil(IconData icon, String tooltip, VoidCallback action) {
     return IconButton(
       tooltip: tooltip,
       onPressed: action,
-      icon: Icon(
-        icon,
-        color: AppTheme.primary,
-      ),
+      icon: Icon(icon, color: AppTheme.primary),
     );
   }
 
   Widget creerEditeur() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AdaptiveColors.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -278,28 +245,21 @@ class _NoteEditorState extends State<NoteEditor> {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.description_outlined,
-                  color: AppTheme.primary,
-                ),
+                const Icon(Icons.description_outlined, color: AppTheme.primary),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Éditeur de texte',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textColor,
+                      color: AdaptiveColors.text,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: apercu
-                      ? 'Modifier le texte'
-                      : 'Afficher l aperçu',
+                  tooltip: apercu ? 'Modifier le texte' : 'Afficher l aperçu',
                   icon: Icon(
-                    apercu
-                        ? Icons.edit
-                        : Icons.visibility_outlined,
+                    apercu ? Icons.edit : Icons.visibility_outlined,
                     color: AppTheme.primary,
                   ),
                   onPressed: () {
@@ -352,15 +312,11 @@ class _NoteEditorState extends State<NoteEditor> {
             if (apercu)
               Container(
                 width: double.infinity,
-                constraints: const BoxConstraints(
-                  minHeight: 200,
-                ),
+                constraints: const BoxConstraints(minHeight: 200),
                 padding: const EdgeInsets.all(12),
                 child: contenuController.text.isEmpty
                     ? const Text('Aucun contenu')
-                    : FormattedNote(
-                        contenu: contenuController.text,
-                      ),
+                    : FormattedNote(contenu: contenuController.text),
               )
             else
               TextFormField(
@@ -368,10 +324,10 @@ class _NoteEditorState extends State<NoteEditor> {
                 focusNode: contenuFocus,
                 minLines: 7,
                 maxLines: 15,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   height: 1.7,
-                  color: AppTheme.textColor,
+                  color: AdaptiveColors.text,
                 ),
                 decoration: const InputDecoration(
                   hintText: 'Écris tes idées ici...',
@@ -388,16 +344,16 @@ class _NoteEditorState extends State<NoteEditor> {
               children: [
                 Text(
                   '${compterMots()} mots',
-                  style: const TextStyle(
-                    color: AppTheme.secondary,
+                  style: TextStyle(
+                    color: AdaptiveColors.secondary,
                     fontSize: 12,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   '${contenuController.text.length} caractères',
-                  style: const TextStyle(
-                    color: AppTheme.secondary,
+                  style: TextStyle(
+                    color: AdaptiveColors.secondary,
                     fontSize: 12,
                   ),
                 ),
@@ -411,35 +367,31 @@ class _NoteEditorState extends State<NoteEditor> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F3FC),
+      backgroundColor: AdaptiveColors.background,
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F3FC),
+        backgroundColor: AdaptiveColors.background,
         centerTitle: true,
         title: Text(
-          modification
-              ? 'Modifier une note'
-              : 'Nouvelle note',
-          style: const TextStyle(
+          modification ? 'Modifier une note' : 'Nouvelle note',
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: AppTheme.textColor,
+            color: AdaptiveColors.text,
           ),
         ),
       ),
 
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 760,
-          ),
+          constraints: const BoxConstraints(maxWidth: 760),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(22),
             child: Form(
               key: formKey,
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   creerBandeau(),
 
@@ -466,16 +418,14 @@ class _NoteEditorState extends State<NoteEditor> {
                         color: AppTheme.primary,
                       ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AdaptiveColors.surface,
                       border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
                       ),
                     ),
                     validator: (valeur) {
-                      if (valeur == null ||
-                          valeur.trim().isEmpty) {
+                      if (valeur == null || valeur.trim().isEmpty) {
                         return 'Veuillez saisir un titre';
                       }
                       return null;
@@ -490,16 +440,15 @@ class _NoteEditorState extends State<NoteEditor> {
 
                   const SizedBox(height: 22),
 
-                  Material(color: Colors.white, borderRadius: BorderRadius.circular(16), child: CheckboxListTile(
+                  Material(
+                    color: AdaptiveColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    child: CheckboxListTile(
                       secondary: Icon(
-                        favori
-                            ? Icons.star_rounded
-                            : Icons.star_border_rounded,
+                        favori ? Icons.star_rounded : Icons.star_border_rounded,
                         color: AppTheme.primary,
                       ),
-                      title: const Text(
-                        'Ajouter aux favoris',
-                      ),
+                      title: const Text('Ajouter aux favoris'),
                       value: favori,
                       activeColor: AppTheme.primary,
                       onChanged: (valeur) {
@@ -517,9 +466,7 @@ class _NoteEditorState extends State<NoteEditor> {
                     height: 56,
                     child: ElevatedButton.icon(
                       onPressed: enregistrer,
-                      icon: const Icon(
-                        Icons.save_outlined,
-                      ),
+                      icon: const Icon(Icons.save_outlined),
                       label: Text(
                         modification
                             ? 'Enregistrer les modifications'
@@ -530,8 +477,7 @@ class _NoteEditorState extends State<NoteEditor> {
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                     ),

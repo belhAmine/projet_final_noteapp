@@ -1,4 +1,7 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
+
 import '../models/app_notification.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
@@ -6,10 +9,7 @@ import '../theme/app_theme.dart';
 class NotificationsScreen extends StatelessWidget {
   final NotificationService service;
 
-  const NotificationsScreen({
-    super.key,
-    required this.service,
-  });
+  const NotificationsScreen({super.key, required this.service});
 
   IconData choisirIcone(String type) {
     switch (type) {
@@ -49,17 +49,13 @@ class NotificationsScreen extends StatelessWidget {
         ' - $heure:$minute';
   }
 
-  Future<void> confirmerSuppression(
-    BuildContext context,
-  ) async {
+  Future<void> confirmerSuppression(BuildContext context) async {
     final confirmation = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Effacer les notifications ?'),
-          content: const Text(
-            'Tout l historique sera supprimé.',
-          ),
+          content: const Text('Tout l historique sera supprimé.'),
           actions: [
             TextButton(
               onPressed: () {
@@ -73,9 +69,7 @@ class NotificationsScreen extends StatelessWidget {
               },
               child: const Text(
                 'Effacer',
-                style: TextStyle(
-                  color: Color(0xFFD95870),
-                ),
+                style: TextStyle(color: Color(0xFFD95870)),
               ),
             ),
           ],
@@ -94,10 +88,7 @@ class NotificationsScreen extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF5544D8),
-            Color(0xFF9B7DF5),
-          ],
+          colors: [Color(0xFF5544D8), Color(0xFF9B7DF5)],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
@@ -111,16 +102,16 @@ class NotificationsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.notifications_active_rounded,
-            color: Colors.white,
+            color: AdaptiveColors.surface,
             size: 42,
           ),
           const SizedBox(height: 15),
-          const Text(
+          Text(
             'Notifications',
             style: TextStyle(
-              color: Colors.white,
+              color: AdaptiveColors.surface,
               fontSize: 28,
               fontWeight: FontWeight.bold,
             ),
@@ -129,10 +120,7 @@ class NotificationsScreen extends StatelessWidget {
           Text(
             '${service.nombreNonLues} '
             'notification(s) non lue(s)',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: AdaptiveColors.surface, fontSize: 14),
           ),
         ],
       ),
@@ -143,14 +131,10 @@ class NotificationsScreen extends StatelessWidget {
     final couleur = choisirCouleur(notification.type);
 
     return Card(
-      color: notification.lue
-          ? Colors.white
-          : const Color(0xFFF0ECFF),
+      color: notification.lue ? Colors.white : AdaptiveColors.surfaceSecondaire,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
 
@@ -161,17 +145,14 @@ class NotificationsScreen extends StatelessWidget {
             color: couleur.withAlpha(28),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(
-            choisirIcone(notification.type),
-            color: couleur,
-          ),
+          child: Icon(choisirIcone(notification.type), color: couleur),
         ),
 
         title: Text(
           notification.titre,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: AppTheme.textColor,
+            color: AdaptiveColors.text,
           ),
         ),
 
@@ -183,25 +164,18 @@ class NotificationsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               formaterDate(notification.date),
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppTheme.secondary,
-              ),
+              style: TextStyle(fontSize: 11, color: AdaptiveColors.secondary),
             ),
           ],
         ),
 
         trailing: notification.lue
-            ? const Icon(
+            ? Icon(
                 Icons.done_all_rounded,
-                color: AppTheme.secondary,
+                color: AdaptiveColors.secondary,
                 size: 20,
               )
-            : const Icon(
-                Icons.circle,
-                color: AppTheme.primary,
-                size: 11,
-              ),
+            : const Icon(Icons.circle, color: AppTheme.primary, size: 11),
 
         onTap: () {
           service.marquerCommeLue(notification);
@@ -212,18 +186,16 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F3FC),
+      backgroundColor: AdaptiveColors.background,
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F3FC),
+        backgroundColor: AdaptiveColors.background,
         centerTitle: true,
         title: const Text(
           'Centre de notifications',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -244,9 +216,7 @@ class NotificationsScreen extends StatelessWidget {
         builder: (context, child) {
           return Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 760,
-              ),
+              constraints: const BoxConstraints(maxWidth: 760),
               child: ListView(
                 padding: const EdgeInsets.all(22),
                 children: [

@@ -1,3 +1,5 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/note.dart';
@@ -9,14 +11,10 @@ import '../theme/app_theme.dart';
 class RemindersScreen extends StatefulWidget {
   final ReminderService service;
 
-  const RemindersScreen({
-    super.key,
-    required this.service,
-  });
+  const RemindersScreen({super.key, required this.service});
 
   @override
-  State<RemindersScreen> createState() =>
-      _RemindersScreenState();
+  State<RemindersScreen> createState() => _RemindersScreenState();
 }
 
 class _RemindersScreenState extends State<RemindersScreen> {
@@ -90,9 +88,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       context: context,
       initialDate: dateSelectionnee ?? maintenant,
       firstDate: DateUtils.dateOnly(maintenant),
-      lastDate: maintenant.add(
-        const Duration(days: 3650),
-      ),
+      lastDate: maintenant.add(const Duration(days: 3650)),
     );
 
     if (!mounted || date == null) return;
@@ -121,8 +117,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       return;
     }
 
-    if (dateSelectionnee == null ||
-        heureSelectionnee == null) {
+    if (dateSelectionnee == null || heureSelectionnee == null) {
       message('Veuillez choisir une date et une heure');
       return;
     }
@@ -140,9 +135,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       return;
     }
 
-    final note = notes.firstWhere(
-      (element) => element.id == noteId,
-    );
+    final note = notes.firstWhere((element) => element.id == noteId);
 
     setState(() {
       enregistrement = true;
@@ -185,10 +178,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF5544D8),
-            Color(0xFF9B7DF5),
-          ],
+          colors: [Color(0xFF5544D8), Color(0xFF9B7DF5)],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
@@ -202,16 +192,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.alarm_rounded,
-            color: Colors.white,
-            size: 42,
-          ),
+          Icon(Icons.alarm_rounded, color: AdaptiveColors.surface, size: 42),
           const SizedBox(height: 15),
-          const Text(
+          Text(
             'Mes rappels',
             style: TextStyle(
-              color: Colors.white,
+              color: AdaptiveColors.surface,
               fontSize: 28,
               fontWeight: FontWeight.bold,
             ),
@@ -224,8 +210,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
           const SizedBox(height: 18),
           Text(
             '${widget.service.nombreActifs} rappel(s) actif(s)',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AdaptiveColors.surface,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -238,7 +224,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AdaptiveColors.surface,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -246,18 +232,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
         children: [
           const Text(
             'Nouveau rappel',
-            style: TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 20),
 
           if (notes.isEmpty)
-            const Text(
-              'Crée une note avant de programmer un rappel.',
-            )
+            const Text('Crée une note avant de programmer un rappel.')
           else ...[
             const Text('Choisir une note'),
             const SizedBox(height: 8),
@@ -268,10 +249,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               items: notes.map((note) {
                 return DropdownMenuItem<int>(
                   value: note.id,
-                  child: Text(
-                    note.titre,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(note.titre, overflow: TextOverflow.ellipsis),
                 );
               }).toList(),
               onChanged: (valeur) {
@@ -321,8 +299,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               width: double.infinity,
               height: 54,
               child: ElevatedButton.icon(
-                onPressed: enregistrement ||
-                        widget.service.verification
+                onPressed: enregistrement || widget.service.verification
                     ? null
                     : programmerRappel,
                 icon: const Icon(Icons.alarm_add_rounded),
@@ -344,12 +321,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   Widget creerCarte(Reminder rappel) {
     return Card(
-      color: Colors.white,
+      color: AdaptiveColors.surface,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
         contentPadding: const EdgeInsets.all(15),
 
@@ -358,20 +333,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
               ? const Color(0xFFDCFCE7)
               : const Color(0xFFECEAFF),
           child: Icon(
-            rappel.termine
-                ? Icons.check_rounded
-                : Icons.alarm_rounded,
-            color: rappel.termine
-                ? Colors.green
-                : AppTheme.primary,
+            rappel.termine ? Icons.check_rounded : Icons.alarm_rounded,
+            color: rappel.termine ? Colors.green : AppTheme.primary,
           ),
         ),
 
         title: Text(
           rappel.titre,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
 
         subtitle: Column(
@@ -383,9 +352,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             Text(
               rappel.termine ? 'Terminé' : 'Programmé',
               style: TextStyle(
-                color: rappel.termine
-                    ? Colors.green
-                    : AppTheme.primary,
+                color: rappel.termine ? Colors.green : AppTheme.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -416,12 +383,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F3FC),
+      backgroundColor: AdaptiveColors.background,
 
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: const Color(0xFFF5F3FC),
+        backgroundColor: AdaptiveColors.background,
         title: const Text(
           'Rappels',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -429,63 +397,53 @@ class _RemindersScreenState extends State<RemindersScreen> {
       ),
 
       body: chargement
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : erreurChargement
-              ? const Center(
-                  child: Text('Erreur de chargement des notes'),
-                )
-              : ListenableBuilder(
-                  listenable: widget.service,
-                  builder: (context, child) {
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: 760,
+          ? const Center(child: Text('Erreur de chargement des notes'))
+          : ListenableBuilder(
+              listenable: widget.service,
+              builder: (context, child) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: ListView(
+                      padding: const EdgeInsets.all(22),
+                      children: [
+                        creerBandeau(),
+                        const SizedBox(height: 25),
+
+                        if (widget.service.erreur)
+                          const Text(
+                            'Erreur de vérification des rappels',
+                            style: TextStyle(color: Colors.red),
+                          ),
+
+                        creerFormulaire(),
+                        const SizedBox(height: 28),
+
+                        const Text(
+                          'Rappels programmés',
+                          style: TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        child: ListView(
-                          padding: const EdgeInsets.all(22),
-                          children: [
-                            creerBandeau(),
-                            const SizedBox(height: 25),
 
-                            if (widget.service.erreur)
-                              const Text(
-                                'Erreur de vérification des rappels',
-                                style: TextStyle(color: Colors.red),
-                              ),
+                        const SizedBox(height: 15),
 
-                            creerFormulaire(),
-                            const SizedBox(height: 28),
-
-                            const Text(
-                              'Rappels programmés',
-                              style: TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            const SizedBox(height: 15),
-
-                            if (widget.service.rappels.isEmpty)
-                              const Padding(
-                                padding: EdgeInsets.all(30),
-                                child: Center(
-                                  child: Text('Aucun rappel'),
-                                ),
-                              )
-                            else
-                              ...widget.service.rappels.map(
-                                creerCarte,
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        if (widget.service.rappels.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(30),
+                            child: Center(child: Text('Aucun rappel')),
+                          )
+                        else
+                          ...widget.service.rappels.map(creerCarte),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

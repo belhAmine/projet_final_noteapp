@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../widgets/app_logo.dart';
 import 'home_screen.dart';
 
@@ -7,13 +9,11 @@ class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() =>
-      _SplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-
   late AnimationController controller;
   late Animation<double> scale;
   late Animation<double> fade;
@@ -32,24 +32,13 @@ class _SplashScreenState extends State<SplashScreen>
     scale = Tween<double>(
       begin: 0.4,
       end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: controller,
-        curve: Curves.easeOutBack,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: controller, curve: Curves.easeOutBack));
 
-    fade = CurvedAnimation(
-      parent: controller,
-      curve: Curves.easeIn,
-    );
+    fade = CurvedAnimation(parent: controller, curve: Curves.easeIn);
 
     controller.forward();
 
-    timer = Timer(
-      const Duration(seconds: 3),
-      ouvrirAccueil,
-    );
+    timer = Timer(const Duration(seconds: 3), ouvrirAccueil);
   }
 
   void ouvrirAccueil() {
@@ -60,14 +49,9 @@ class _SplashScreenState extends State<SplashScreen>
         pageBuilder: (context, animation, secondary) {
           return const HomeScreen();
         },
-        transitionDuration:
-            const Duration(milliseconds: 650),
-        transitionsBuilder:
-            (context, animation, secondary, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+        transitionDuration: const Duration(milliseconds: 650),
+        transitionsBuilder: (context, animation, secondary, child) {
+          return FadeTransition(opacity: animation, child: child);
         },
       ),
     );
@@ -88,11 +72,7 @@ class _SplashScreenState extends State<SplashScreen>
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFF34218C),
-              Color(0xFF6D5CE8),
-              Color(0xFFA78BFA),
-            ],
+            colors: [Color(0xFF34218C), Color(0xFF6D5CE8), Color(0xFFA78BFA)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -102,8 +82,7 @@ class _SplashScreenState extends State<SplashScreen>
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(25),
               child: Column(
-                mainAxisAlignment:
-                    MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ScaleTransition(
                     scale: scale,
@@ -129,10 +108,7 @@ class _SplashScreenState extends State<SplashScreen>
 
                         Text(
                           'Écris. Organise. Inspire.',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: Colors.white70, fontSize: 16),
                         ),
                       ],
                     ),
@@ -144,12 +120,8 @@ class _SplashScreenState extends State<SplashScreen>
                     width: 150,
                     child: LinearProgressIndicator(
                       minHeight: 5,
-                      backgroundColor:
-                          Color(0x40FFFFFF),
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(
-                        Colors.white,
-                      ),
+                      backgroundColor: Color(0x40FFFFFF),
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   ),
 
@@ -157,9 +129,7 @@ class _SplashScreenState extends State<SplashScreen>
 
                   const Text(
                     'Chargement...',
-                    style: TextStyle(
-                      color: Colors.white70,
-                    ),
+                    style: TextStyle(color: Colors.white70),
                   ),
 
                   const SizedBox(height: 70),
@@ -188,10 +158,7 @@ class _SplashScreenState extends State<SplashScreen>
 
                   const Text(
                     'Version 1.0',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),

@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class FormattedNote extends StatelessWidget {
   final String contenu;
 
-  const FormattedNote({
-    super.key,
-    required this.contenu,
-  });
+  const FormattedNote({super.key, required this.contenu});
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +18,7 @@ class FormattedNote extends StatelessWidget {
 
     for (final match in expression.allMatches(contenu)) {
       if (match.start > position) {
-        spans.add(
-          TextSpan(
-            text: contenu.substring(
-              position,
-              match.start,
-            ),
-          ),
-        );
+        spans.add(TextSpan(text: contenu.substring(position, match.start)));
       }
 
       // Texte en gras
@@ -36,33 +26,25 @@ class FormattedNote extends StatelessWidget {
         spans.add(
           TextSpan(
             text: match.group(1),
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         );
       }
-
       // Texte en italique
       else if (match.group(2) != null) {
         spans.add(
           TextSpan(
             text: match.group(2),
-            style: const TextStyle(
-              fontStyle: FontStyle.italic,
-            ),
+            style: const TextStyle(fontStyle: FontStyle.italic),
           ),
         );
       }
-
       // Texte souligne
       else {
         spans.add(
           TextSpan(
             text: match.group(3),
-            style: const TextStyle(
-              decoration: TextDecoration.underline,
-            ),
+            style: const TextStyle(decoration: TextDecoration.underline),
           ),
         );
       }
@@ -71,11 +53,7 @@ class FormattedNote extends StatelessWidget {
     }
 
     if (position < contenu.length) {
-      spans.add(
-        TextSpan(
-          text: contenu.substring(position),
-        ),
-      );
+      spans.add(TextSpan(text: contenu.substring(position)));
     }
 
     return SelectableText.rich(

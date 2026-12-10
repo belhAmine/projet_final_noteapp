@@ -9,16 +9,13 @@ import 'notification_service.dart';
 import 'note_service.dart';
 
 class ReminderService extends ChangeNotifier {
-  final SharedPreferencesAsync prefs =
-      SharedPreferencesAsync();
+  final SharedPreferencesAsync prefs = SharedPreferencesAsync();
 
   final NotificationService notificationService;
 
   final NoteService noteService = NoteService();
 
-  ReminderService({
-    required this.notificationService,
-  });
+  ReminderService({required this.notificationService});
 
   static const String cle = 'notes_app_reminders';
 
@@ -30,11 +27,9 @@ class ReminderService extends ChangeNotifier {
   bool erreur = false;
   bool ferme = false;
 
-  List<Reminder> get rappels =>
-      List.unmodifiable(_rappels);
+  List<Reminder> get rappels => List.unmodifiable(_rappels);
 
-  int get nombreActifs =>
-      _rappels.where((r) => !r.termine).length;
+  int get nombreActifs => _rappels.where((r) => !r.termine).length;
 
   Future<void> charger() async {
     final texte = await prefs.getString(cle);
@@ -48,9 +43,8 @@ class ReminderService extends ChangeNotifier {
 
       _rappels.addAll(
         liste.map(
-          (element) => Reminder.fromJson(
-            Map<String, dynamic>.from(element as Map),
-          ),
+          (element) =>
+              Reminder.fromJson(Map<String, dynamic>.from(element as Map)),
         ),
       );
     }
@@ -68,9 +62,7 @@ class ReminderService extends ChangeNotifier {
   }
 
   Future<void> sauvegarder() async {
-    final texte = jsonEncode(
-      _rappels.map((r) => r.toJson()).toList(),
-    );
+    final texte = jsonEncode(_rappels.map((r) => r.toJson()).toList());
 
     await prefs.setString(cle, texte);
   }
@@ -80,9 +72,7 @@ class ReminderService extends ChangeNotifier {
 
     _rappels.add(rappel);
 
-    _rappels.sort(
-      (a, b) => a.date.compareTo(b.date),
-    );
+    _rappels.sort((a, b) => a.date.compareTo(b.date));
 
     try {
       await sauvegarder();
@@ -132,9 +122,7 @@ class ReminderService extends ChangeNotifier {
 
         if (rappel.termine) continue;
 
-        final notes = donnees.notes.where(
-          (note) => note.id == rappel.noteId,
-        );
+        final notes = donnees.notes.where((note) => note.id == rappel.noteId);
 
         // Annuler le rappel si la note a ete supprimee.
         if (notes.isEmpty) {

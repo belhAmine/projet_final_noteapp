@@ -1,3 +1,5 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
 
 class NotesHeader extends StatelessWidget {
@@ -20,13 +22,11 @@ class NotesHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0x35FFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0x40FFFFFF),
-        ),
+        border: Border.all(color: const Color(0x40FFFFFF)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white, size: 24),
+          Icon(icon, color: AdaptiveColors.surface, size: 24),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -34,18 +34,15 @@ class NotesHeader extends StatelessWidget {
               children: [
                 Text(
                   '$nombre',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AdaptiveColors.surface,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   titre,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AdaptiveColors.surface, fontSize: 12),
                 ),
               ],
             ),
@@ -57,6 +54,7 @@ class NotesHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return Column(
       children: [
         Row(
@@ -66,40 +64,36 @@ class NotesHeader extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF5544D8),
-                    Color(0xFF9B7DF5),
-                  ],
+                  colors: [Color(0xFF5544D8), Color(0xFF9B7DF5)],
                 ),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.edit_note_rounded,
-                color: Colors.white,
+                color: AdaptiveColors.surface,
                 size: 32,
               ),
             ),
 
             const SizedBox(width: 10),
 
-            const Expanded(
+            Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'NotesApp',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1C2540),
+                      color: AdaptiveColors.text,
                     ),
                   ),
                   Text(
                     'Ton espace personnel',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF8791A8),
+                      color: AdaptiveColors.secondary,
                     ),
                   ),
                 ],
@@ -109,7 +103,7 @@ class NotesHeader extends StatelessWidget {
             // CLOCHE DE NOTIFICATIONS
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AdaptiveColors.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: IconButton(
@@ -120,9 +114,7 @@ class NotesHeader extends StatelessWidget {
                   backgroundColor: const Color(0xFFEF4444),
                   textColor: Colors.white,
                   label: Text(
-                    nombreNotifications > 99
-                        ? '99+'
-                        : '$nombreNotifications',
+                    nombreNotifications > 99 ? '99+' : '$nombreNotifications',
                   ),
                   child: const Icon(
                     Icons.notifications_none_rounded,
@@ -172,9 +164,7 @@ class NotesHeader extends StatelessWidget {
                   'assets/images/background.jpg',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stack) {
-                    return const ColoredBox(
-                      color: Color(0xFF5544D8),
-                    );
+                    return const ColoredBox(color: Color(0xFF5544D8));
                   },
                 ),
               ),
@@ -196,8 +186,7 @@ class NotesHeader extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(22),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'TON ESPACE PRODUCTIVITÉ',
@@ -211,10 +200,10 @@ class NotesHeader extends StatelessWidget {
 
                     const SizedBox(height: 15),
 
-                    const Text(
+                    Text(
                       'Bonjour Amine !',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AdaptiveColors.surface,
                         fontSize: 29,
                         fontWeight: FontWeight.bold,
                       ),
@@ -222,11 +211,11 @@ class NotesHeader extends StatelessWidget {
 
                     const SizedBox(height: 10),
 
-                    const Text(
+                    Text(
                       'Chaque grande idée commence '
                       'par une note.',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AdaptiveColors.surface,
                         fontSize: 14,
                         height: 1.5,
                       ),

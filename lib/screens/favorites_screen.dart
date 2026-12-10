@@ -1,4 +1,7 @@
+import '../theme/adaptive_colors.dart';
+
 import 'package:flutter/material.dart';
+
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 
@@ -35,6 +38,7 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final favoris = notes.where((note) {
       return note.favori;
     }).toList();
@@ -56,20 +60,18 @@ class FavoritesScreen extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            const Text(
+            Text(
               'Notes Favoris',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textColor,
+                color: AdaptiveColors.text,
               ),
             ),
 
-            const Text(
+            Text(
               'Tes notes favorites',
-              style: TextStyle(
-                color: AppTheme.secondary,
-              ),
+              style: TextStyle(color: AdaptiveColors.secondary),
             ),
 
             const SizedBox(height: 30),
@@ -83,10 +85,7 @@ class FavoritesScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.star,
-                    color: AppTheme.primary,
-                  ),
+                  const Icon(Icons.star, color: AppTheme.primary),
 
                   const SizedBox(width: 10),
 
@@ -105,24 +104,23 @@ class FavoritesScreen extends StatelessWidget {
 
             Expanded(
               child: favoris.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Column(
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
                             Icons.star_border,
                             size: 65,
-                            color: AppTheme.secondary,
+                            color: AdaptiveColors.secondary,
                           ),
 
-                          SizedBox(height: 15),
+                          const SizedBox(height: 15),
 
                           Text(
                             'Aucune note favorite',
                             style: TextStyle(
                               fontSize: 16,
-                              color: AppTheme.secondary,
+                              color: AdaptiveColors.secondary,
                             ),
                           ),
                         ],
@@ -134,23 +132,19 @@ class FavoritesScreen extends StatelessWidget {
                         final note = favoris[index];
 
                         return Card(
-                          color: Colors.white,
+                          color: AdaptiveColors.surface,
                           elevation: 0,
-                          margin: const EdgeInsets.only(
-                            bottom: 20,
-                          ),
+                          margin: const EdgeInsets.only(bottom: 20),
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(13),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           child: ListTile(
-                            contentPadding:
-                                const EdgeInsets.all(12),
+                            contentPadding: const EdgeInsets.all(12),
 
                             title: Text(
                               note.titre,
-                              style: const TextStyle(
-                                color: AppTheme.textColor,
+                              style: TextStyle(
+                                color: AdaptiveColors.text,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                               ),
@@ -158,8 +152,8 @@ class FavoritesScreen extends StatelessWidget {
 
                             subtitle: Text(
                               formaterDate(note.date),
-                              style: const TextStyle(
-                                color: AppTheme.secondary,
+                              style: TextStyle(
+                                color: AdaptiveColors.secondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -184,12 +178,9 @@ class FavoritesScreen extends StatelessWidget {
                     ),
             ),
 
-            const Text(
+            Text(
               'Appuie sur une note pour la consulter.',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppTheme.secondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AdaptiveColors.secondary),
             ),
           ],
         ),
