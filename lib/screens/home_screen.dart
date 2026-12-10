@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import '../services/note_service.dart';
+import '../services/notification_service.dart';
 import '../widgets/notes_header.dart';
 import '../widgets/note_card.dart';
+
 import 'add_note_screen.dart';
 import 'detail_screen.dart';
 import 'categories_screen.dart';
 import 'favorites_screen.dart';
 import 'settings_screen.dart';
+import 'notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,13 +23,16 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
 
-  bool notifications = false;
+  bool notifications = true;
   bool chargement = true;
   bool erreurChargement = false;
 
   String categorieSelectionnee = 'Toutes les notes';
 
   final NoteService noteService = NoteService();
+
+  final NotificationService notificationService =
+      NotificationService();
 
   final TextEditingController rechercheController =
       TextEditingController();
@@ -76,6 +82,12 @@ class _HomeScreenState extends State<HomeScreen> {
     chargerDonnees();
   }
 
+  @override
+  void dispose() {
+    rechercheController.dispose();
+    super.dispose();
+  }
+
   Future<void> chargerDonnees() async {
     setState(() {
       chargement = true;
@@ -85,24 +97,24 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final donnees = await noteService.charger();
 
-      if (donnees == null) {
+      if (donnees != null) {
+        notes = donnees.notes;
+        notifications = donnees.notifications;
+      } else {
         await noteService.sauvegarder(
           notes,
           notifications,
         );
       }
 
+      await notificationService.charger();
+
       if (!mounted) return;
 
       setState(() {
-        if (donnees != null) {
-          notes = donnees.notes;
-          notifications = donnees.notifications;
-        }
-
         chargement = false;
       });
-    } catch (erreur) {
+    } catch (_) {
       if (!mounted) return;
 
       setState(() {
@@ -112,15 +124,20 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> sauvegarderDonnees() async {
+  Future<bool> sauvegarderDonnees() async {
     try {
       await noteService.sauvegarder(
         notes,
         notifications,
       );
-    } catch (erreur) {
-      if (!mounted) return;
-      afficherMessage('Erreur de sauvegarde');
+
+      return true;
+    } catch (_) {
+      if (mounted) {
+        afficherMessage('Erreur de sauvegarde');
+      }
+
+      return false;
     }
   }
 
@@ -129,6 +146,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        backgroundColor: const Color(0xFF273152),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
         content: Row(
           children: [
             const Icon(
@@ -139,39 +161,57 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(child: Text(message)),
           ],
         ),
-        backgroundColor: const Color(0xFF273152),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
+      ),
+    );
+  }
+
+  // ENVOYER UNE NOTIFICATION
+  Future<void> envoyerNotification(
+    String titre,
+    String message,
+    String type,
+  ) async {
+    if (!notifications) return;
+
+    await notificationService.ajouter(
+      titre: titre,
+      message: message,
+      type: type,
+    );
+  }
+
+  // OUVRIR LE CENTRE DE NOTIFICATIONS
+  void ouvrirNotifications() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => NotificationsScreen(
+          service: notificationService,
         ),
       ),
     );
   }
 
+  // RECHERCHE ET FILTRAGE
   List<Note> get notesFiltrees {
     final recherche =
         rechercheController.text.trim().toLowerCase();
 
     return notes.where((note) {
-      final correspondCategorie =
+      final categorieCorrecte =
           categorieSelectionnee == 'Toutes les notes' ||
           note.categorie == categorieSelectionnee;
 
-      final correspondRecherche =
+      final rechercheCorrecte =
           note.titre.toLowerCase().contains(recherche) ||
           note.contenu.toLowerCase().contains(recherche) ||
           note.categorie.toLowerCase().contains(recherche);
 
-      return correspondCategorie && correspondRecherche;
+      return categorieCorrecte && rechercheCorrecte;
     }).toList();
   }
 
-  @override
-  void dispose() {
-    rechercheController.dispose();
-    super.dispose();
-  }
-
+  // AJOUTER UNE NOTE
   Future<void> ajouterNote() async {
     final nouvelleNote = await Navigator.push<Note>(
       context,
@@ -180,22 +220,35 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
 
-    if (!mounted) return;
+    if (!mounted || nouvelleNote == null) return;
 
-    if (nouvelleNote != null) {
-      setState(() {
-        notes.add(nouvelleNote);
-        categorieSelectionnee = 'Toutes les notes';
-        rechercheController.clear();
-        selectedIndex = 0;
-      });
+    setState(() {
+      notes.add(nouvelleNote);
+      selectedIndex = 0;
+      categorieSelectionnee = 'Toutes les notes';
+      rechercheController.clear();
+    });
 
-      afficherMessage('Nouvelle note ajoutée');
-      await sauvegarderDonnees();
-    }
+    final sauvegarde = await sauvegarderDonnees();
+
+    if (!mounted || !sauvegarde) return;
+
+    afficherMessage('Nouvelle note ajoutée');
+
+    await envoyerNotification(
+      'Nouvelle note créée',
+      '${nouvelleNote.titre} a été ajoutée.',
+      'ajout',
+    );
   }
 
+  // CONSULTER, MODIFIER OU SUPPRIMER
   Future<void> afficherDetail(Note note) async {
+    final ancienTitre = note.titre;
+    final ancienContenu = note.contenu;
+    final ancienneCategorie = note.categorie;
+    final ancienFavori = note.favori;
+
     final resultat = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -212,52 +265,129 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       });
 
-      afficherMessage('Note supprimée avec succès');
-    } else {
-      setState(() {});
+      final sauvegarde = await sauvegarderDonnees();
+
+      if (!mounted || !sauvegarde) return;
+
+      afficherMessage('Note supprimée');
+
+      await envoyerNotification(
+        'Note supprimée',
+        '${note.titre} a été supprimée.',
+        'suppression',
+      );
+
+      return;
     }
 
-    await sauvegarderDonnees();
+    final modification =
+        ancienTitre != note.titre ||
+        ancienContenu != note.contenu ||
+        ancienneCategorie != note.categorie;
+
+    final favoriModifie = ancienFavori != note.favori;
+
+    setState(() {});
+
+    if (!modification && !favoriModifie) return;
+
+    final sauvegarde = await sauvegarderDonnees();
+
+    if (!mounted || !sauvegarde) return;
+
+    if (modification) {
+      await envoyerNotification(
+        'Note modifiée',
+        '${note.titre} a été mise à jour.',
+        'modification',
+      );
+    }
+
+    if (favoriModifie) {
+      await envoyerNotification(
+        note.favori ? 'Nouveau favori' : 'Favori retiré',
+        note.favori
+            ? '${note.titre} est dans tes favoris.'
+            : '${note.titre} a été retirée des favoris.',
+        'favori',
+      );
+    }
   }
 
+  // GESTION DES FAVORIS
   Future<void> changerFavori(Note note) async {
     setState(() {
       note.favori = !note.favori;
     });
 
+    final estFavori = note.favori;
+    final titre = note.titre;
+
+    final sauvegarde = await sauvegarderDonnees();
+
+    if (!mounted || !sauvegarde) return;
+
     afficherMessage(
-      note.favori
+      estFavori
           ? 'Note ajoutée aux favoris'
           : 'Note retirée des favoris',
     );
 
-    await sauvegarderDonnees();
+    await envoyerNotification(
+      estFavori ? 'Nouveau favori' : 'Favori retiré',
+      estFavori
+          ? '$titre est dans tes favoris.'
+          : '$titre a été retirée des favoris.',
+      'favori',
+    );
   }
 
+  // ACTIVER OU DESACTIVER LES NOTIFICATIONS
   Future<void> changerNotifications(bool valeur) async {
     setState(() {
       notifications = valeur;
     });
 
+    final sauvegarde = await sauvegarderDonnees();
+
+    if (!mounted || !sauvegarde) return;
+
     afficherMessage(
-      notifications
-          ? 'Préférence de notifications activée'
-          : 'Préférence de notifications désactivée',
+      valeur
+          ? 'Notifications activées'
+          : 'Notifications désactivées',
     );
 
-    await sauvegarderDonnees();
+    if (valeur) {
+      await envoyerNotification(
+        'Bienvenue dans NotesApp',
+        'Les notifications sont maintenant activées.',
+        'information',
+      );
+    }
   }
 
+  // SUPPRIMER TOUTES LES NOTES
   Future<void> supprimerToutesLesNotes() async {
+    final nombre = notes.length;
+
     setState(() {
       notes.clear();
       rechercheController.clear();
       categorieSelectionnee = 'Toutes les notes';
     });
 
+    final sauvegarde = await sauvegarderDonnees();
+
+    if (!mounted || !sauvegarde) return;
+
     afficherMessage('Toutes les notes ont été supprimées');
 
-    await sauvegarderDonnees();
+    await envoyerNotification(
+      'Notes supprimées',
+      '$nombre note(s) supprimée(s).',
+      'suppression',
+    );
   }
 
   void selectionnerCategorie(String categorie) {
@@ -303,13 +433,14 @@ class _HomeScreenState extends State<HomeScreen> {
               : AppTheme.primary,
           fontWeight: FontWeight.w600,
         ),
-        onSelected: (value) {
+        onSelected: (_) {
           selectionnerCategorie(categorie);
         },
       ),
     );
   }
 
+  // INTERFACE PRINCIPALE
   Widget afficherAccueil() {
     final liste = notesFiltrees;
 
@@ -342,18 +473,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment:
                           CrossAxisAlignment.start,
                       children: [
-                        NotesHeader(
-                          nombreNotes: notes.length,
-                          nombreFavoris: notes.where(
-                            (note) => note.favori,
-                          ).length,
+                        // CLOCHE CONNECTEE AU SERVICE
+                        ListenableBuilder(
+                          listenable: notificationService,
+                          builder: (context, child) {
+                            return NotesHeader(
+                              nombreNotes: notes.length,
+                              nombreFavoris: notes.where(
+                                (note) => note.favori,
+                              ).length,
+                              nombreNotifications:
+                                  notificationService
+                                      .nombreNonLues,
+                              onNotifications:
+                                  ouvrirNotifications,
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 25),
 
                         TextField(
                           controller: rechercheController,
-                          onChanged: (value) {
+                          onChanged: (_) {
                             setState(() {});
                           },
                           decoration: InputDecoration(
@@ -364,14 +506,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: AppTheme.primary,
                             ),
                             suffixIcon:
-                                rechercheController.text
-                                        .isNotEmpty
+                                rechercheController
+                                        .text.isNotEmpty
                                     ? IconButton(
                                         icon: const Icon(
                                           Icons.close,
                                         ),
-                                        tooltip:
-                                            'Effacer la recherche',
                                         onPressed: () {
                                           setState(() {
                                             rechercheController
@@ -415,9 +555,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                rechercheController.text
-                                        .trim()
-                                        .isNotEmpty
+                                rechercheController
+                                        .text.trim().isNotEmpty
                                     ? 'Résultats'
                                     : 'Mes notes',
                                 style: const TextStyle(
@@ -427,28 +566,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                             ),
-                            Container(
-                              padding:
-                                  const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFECEAFF),
-                                borderRadius:
-                                    BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${liste.length} note(s)',
-                                style: const TextStyle(
-                                  color: AppTheme.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
+                            Text(
+                              '${liste.length} note(s)',
+                              style: const TextStyle(
+                                color: AppTheme.primary,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 15),
                       ],
                     ),
@@ -461,38 +588,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.all(30),
                       child: Column(
                         children: [
-                          Container(
-                            width: 100,
-                            height: 100,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFECEAFF),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.note_alt_outlined,
-                              size: 50,
-                              color: AppTheme.primary,
-                            ),
+                          const Icon(
+                            Icons.note_alt_outlined,
+                            color: AppTheme.primary,
+                            size: 80,
                           ),
                           const SizedBox(height: 20),
                           Text(
-                            rechercheController.text
-                                    .trim()
-                                    .isNotEmpty
+                            rechercheController.text.isNotEmpty
                                 ? 'Aucun résultat trouvé'
                                 : 'Aucune note disponible',
                             style: const TextStyle(
-                              color: AppTheme.textColor,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Ajoute une note ou modifie tes filtres.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppTheme.secondary,
                             ),
                           ),
                         ],
@@ -605,57 +713,45 @@ class _HomeScreenState extends State<HomeScreen> {
             )
           : null,
 
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x101C2540),
-              blurRadius: 20,
-              offset: Offset(0, -5),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        selectedIndex: selectedIndex,
+        indicatorColor: const Color(0xFFECEAFF),
+        onDestinationSelected: changerPage,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.notes_outlined),
+            selectedIcon: Icon(
+              Icons.notes_rounded,
+              color: AppTheme.primary,
             ),
-          ],
-        ),
-        child: NavigationBar(
-          backgroundColor: Colors.white,
-          selectedIndex: selectedIndex,
-          indicatorColor: const Color(0xFFECEAFF),
-          onDestinationSelected: changerPage,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.notes_outlined),
-              selectedIcon: Icon(
-                Icons.notes_rounded,
-                color: AppTheme.primary,
-              ),
-              label: 'Notes',
+            label: 'Notes',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.star_border_rounded),
+            selectedIcon: Icon(
+              Icons.star_rounded,
+              color: AppTheme.primary,
             ),
-            NavigationDestination(
-              icon: Icon(Icons.star_border_rounded),
-              selectedIcon: Icon(
-                Icons.star_rounded,
-                color: AppTheme.primary,
-              ),
-              label: 'Favoris',
+            label: 'Favoris',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(
+              Icons.grid_view_rounded,
+              color: AppTheme.primary,
             ),
-            NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined),
-              selectedIcon: Icon(
-                Icons.grid_view_rounded,
-                color: AppTheme.primary,
-              ),
-              label: 'Catégories',
+            label: 'Catégories',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(
+              Icons.settings_rounded,
+              color: AppTheme.primary,
             ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(
-                Icons.settings_rounded,
-                color: AppTheme.primary,
-              ),
-              label: 'Réglages',
-            ),
-          ],
-        ),
+            label: 'Réglages',
+          ),
+        ],
       ),
     );
   }
