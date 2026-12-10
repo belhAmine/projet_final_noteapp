@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 class NotesHeader extends StatelessWidget {
   final int nombreNotes;
   final int nombreFavoris;
+  final int nombreNotifications;
+  final VoidCallback? onNotifications;
 
   const NotesHeader({
     super.key,
     required this.nombreNotes,
     required this.nombreFavoris,
+    this.nombreNotifications = 0,
+    this.onNotifications,
   });
 
   Widget compteur(String titre, int nombre, IconData icon) {
@@ -22,28 +26,20 @@ class NotesHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 25,
-          ),
-
+          Icon(icon, color: Colors.white, size: 24),
           const SizedBox(width: 10),
-
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '$nombre',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 25,
+                    fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 Text(
                   titre,
                   style: const TextStyle(
@@ -63,12 +59,11 @@ class NotesHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // LOGO ET NOM DE L'APPLICATION
         Row(
           children: [
             Container(
-              width: 50,
-              height: 50,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
@@ -76,23 +71,16 @@ class NotesHeader extends StatelessWidget {
                     Color(0xFF9B7DF5),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x306D5CE8),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.edit_note_rounded,
                 color: Colors.white,
-                size: 34,
+                size: 32,
               ),
             ),
 
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
 
             const Expanded(
               child: Column(
@@ -102,32 +90,59 @@ class NotesHeader extends StatelessWidget {
                   Text(
                     'NotesApp',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1C2540),
                     ),
                   ),
-
                   Text(
                     'Ton espace personnel',
                     style: TextStyle(
-                      color: Color(0xFF8791A8),
                       fontSize: 12,
+                      color: Color(0xFF8791A8),
                     ),
                   ),
                 ],
               ),
             ),
 
+            // CLOCHE DE NOTIFICATIONS
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: IconButton(
+                tooltip: 'Notifications',
+                onPressed: onNotifications,
+                icon: Badge(
+                  isLabelVisible: nombreNotifications > 0,
+                  backgroundColor: const Color(0xFFEF4444),
+                  textColor: Colors.white,
+                  label: Text(
+                    nombreNotifications > 99
+                        ? '99+'
+                        : '$nombreNotifications',
+                  ),
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: Color(0xFF6D5CE8),
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
             const CircleAvatar(
-              radius: 23,
+              radius: 20,
               backgroundColor: Color(0xFFECEAFF),
               child: Text(
                 'A',
                 style: TextStyle(
                   color: Color(0xFF6D5CE8),
                   fontWeight: FontWeight.bold,
-                  fontSize: 20,
                 ),
               ),
             ),
@@ -136,7 +151,6 @@ class NotesHeader extends StatelessWidget {
 
         const SizedBox(height: 25),
 
-        // BANDEAU AVEC PHOTO
         Container(
           width: double.infinity,
           clipBehavior: Clip.antiAlias,
@@ -151,15 +165,12 @@ class NotesHeader extends StatelessWidget {
               ),
             ],
           ),
-
           child: Stack(
             children: [
-              // PHOTO D'ARRIERE-PLAN
               Positioned.fill(
                 child: Image.asset(
                   'assets/images/background.jpg',
                   fit: BoxFit.cover,
-                  alignment: Alignment.center,
                   errorBuilder: (context, error, stack) {
                     return const ColoredBox(
                       color: Color(0xFF5544D8),
@@ -168,7 +179,6 @@ class NotesHeader extends StatelessWidget {
                 ),
               ),
 
-              // FILTRE VIOLET TRANSPARENT
               Positioned.fill(
                 child: Container(
                   decoration: const BoxDecoration(
@@ -178,14 +188,11 @@ class NotesHeader extends StatelessWidget {
                         Color(0xB05544D8),
                         Color(0x406D5CE8),
                       ],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
                     ),
                   ),
                 ),
               ),
 
-              // CONTENU DU BANDEAU
               Padding(
                 padding: const EdgeInsets.all(22),
                 child: Column(
@@ -222,18 +229,11 @@ class NotesHeader extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 14,
                         height: 1.5,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black54,
-                            blurRadius: 5,
-                          ),
-                        ],
                       ),
                     ),
 
                     const SizedBox(height: 25),
 
-                    // COMPTEURS DYNAMIQUES
                     Row(
                       children: [
                         Expanded(
@@ -243,9 +243,7 @@ class NotesHeader extends StatelessWidget {
                             Icons.description_outlined,
                           ),
                         ),
-
                         const SizedBox(width: 12),
-
                         Expanded(
                           child: compteur(
                             'Favoris',
