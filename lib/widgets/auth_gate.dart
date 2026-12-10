@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/forgot_password_screen.dart';
+import '../screens/profile_screen.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -21,7 +22,14 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
-    _session = AuthService.instance.session;
+
+    _session = AuthService.instance.session.map((user) {
+      if (user == null) {
+        _page = 0;
+      }
+
+      return user;
+    });
   }
 
   void afficherConnexion() {
@@ -50,61 +58,16 @@ class _AuthGateState extends State<AuthGate> {
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(color: Color(0xFF6D5CE8)),
-            ),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
         final utilisateur = snapshot.data;
 
-        // Utilisateur connecté
         if (utilisateur != null) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('NotesApp'),
-              actions: [
-                IconButton(
-                  tooltip: 'Déconnexion',
-                  icon: const Icon(Icons.logout),
-                  onPressed: () async {
-                    await AuthService.instance.deconnexion();
-
-                    if (mounted) {
-                      afficherConnexion();
-                    }
-                  },
-                ),
-              ],
-            ),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.check_circle_outline,
-                    color: Colors.green,
-                    size: 80,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Bienvenue ${utilisateur.displayName ?? 'Utilisateur'} !',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(utilisateur.email ?? ''),
-                  const SizedBox(height: 15),
-                  const Text('Connexion réussie avec Firebase.'),
-                ],
-              ),
-            ),
-          );
+          return ProfileScreen(key: ValueKey(utilisateur.uid));
         }
 
-        // Utilisateur non connecté
         switch (_page) {
           case 1:
             return RegisterScreen(onLogin: afficherConnexion);
@@ -115,6 +78,7 @@ class _AuthGateState extends State<AuthGate> {
           default:
             return LoginScreen(
               onRegister: afficherInscription,
+
               onForgotPassword: afficherMotDePasseOublie,
             );
         }
