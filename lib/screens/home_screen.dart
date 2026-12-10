@@ -36,6 +36,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
+  bool affichageGrille = true;
 
   bool notifications = true;
   bool chargement = true;
@@ -811,17 +812,35 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
 
-                            Text(
-                              '${liste.length} note(s)',
-
-                              style: TextStyle(
-                                color: AdaptiveColors.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            IconButton(
+                              tooltip: 'Affichage en liste',
+                              isSelected: !affichageGrille,
+                              icon: const Icon(Icons.view_list_outlined),
+                              selectedIcon: const Icon(Icons.view_list_rounded),
+                              color: !affichageGrille
+                                  ? AdaptiveColors.primary
+                                  : AdaptiveColors.secondary,
+                              onPressed: () =>
+                                  setState(() => affichageGrille = false),
+                            ),
+                            IconButton(
+                              tooltip: 'Affichage en grille',
+                              isSelected: affichageGrille,
+                              icon: const Icon(Icons.grid_view_outlined),
+                              selectedIcon: const Icon(Icons.grid_view_rounded),
+                              color: affichageGrille
+                                  ? AdaptiveColors.primary
+                                  : AdaptiveColors.secondary,
+                              onPressed: () =>
+                                  setState(() => affichageGrille = true),
                             ),
                           ],
                         ),
 
+                        Text(
+                          '${liste.length} note(s)',
+                          style: TextStyle(color: AdaptiveColors.secondary),
+                        ),
                         const SizedBox(height: 15),
                       ],
                     ),
@@ -882,20 +901,50 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   )
                 else
-                  // LISTE DES NOTES
+                  // AFFICHAGE RESPONSIVE : GRILLE OU LISTE
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 22),
+                    sliver: SliverLayoutBuilder(
+                      builder: (context, constraints) {
+                        // Les cartes gardent une largeur lisible sur mobile.
+                        final colonnes =
+                            affichageGrille &&
+                                constraints.crossAxisExtent >= 600
+                            ? 2
+                            : 1;
+                        final lignes = (liste.length / colonnes).ceil();
 
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final note = liste[index];
+                        Widget carte(Note note) {
+                          return NoteCard(
+                            key: ValueKey(note.id),
+                            note: note,
+                            onTap: () => afficherDetail(note),
+                            onFavorite: () => changerFavori(note),
+                          );
+                        }
 
-                        return NoteCard(
-                          note: note,
-                          onTap: () => afficherDetail(note),
-                          onFavorite: () => changerFavori(note),
+                        return SliverList(
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            if (colonnes == 1) return carte(liste[index]);
+                            final premier = index * colonnes;
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: carte(liste[premier])),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: premier + 1 < liste.length
+                                      ? carte(liste[premier + 1])
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            );
+                          }, childCount: lignes),
                         );
-                      }, childCount: liste.length),
+                      },
                     ),
                   ),
 
