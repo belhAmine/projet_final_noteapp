@@ -11,6 +11,7 @@ class UserStorage {
 
   final Map<String, Object?> _cache = {};
 
+  // CONSTRUCTEUR
   UserStorage(this.uid) {
     if (uid.trim().isEmpty) {
       throw ArgumentError('Identifiant invalide.');
@@ -19,6 +20,7 @@ class UserStorage {
     cloud = FirestoreService(uid);
   }
 
+  // UTILISATEUR ACTUEL
   factory UserStorage.current() {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -29,6 +31,7 @@ class UserStorage {
     return UserStorage(user.uid);
   }
 
+  // CLE UNIQUE PAR UTILISATEUR
   String cle(String nom) {
     return 'notesapp_${uid}_$nom';
   }
@@ -40,7 +43,7 @@ class UserStorage {
     _cache[nom] = valeur;
   }
 
-  // CHARGER ET MIGRER LES ANCIENNES DONNEES
+  // CHARGER ET MIGRER LES DONNEES LOCALES
   Future<Object?> _charger(String nom) async {
     if (_cache.containsKey(nom)) {
       return _cache[nom];
@@ -66,7 +69,7 @@ class UserStorage {
       return null;
     }
 
-    // Ne pas écraser les données d'un autre appareil.
+    // MIGRATION SECURISEE
     final reference = cloud.document(nom);
 
     final valeur = await FirebaseFirestore.instance.runTransaction<Object?>((
@@ -91,38 +94,42 @@ class UserStorage {
     return valeur;
   }
 
-  // STRING
+  // ENREGISTRER UNE CHAINE
   Future<void> setString(String nom, String valeur) async {
     await _enregistrer(nom, valeur);
   }
 
+  // LIRE UNE CHAINE
   Future<String?> getString(String nom) async {
     return await _charger(nom) as String?;
   }
 
-  // BOOLEAN
+  // ENREGISTRER UN BOOLEEN
   Future<void> setBool(String nom, bool valeur) async {
     await _enregistrer(nom, valeur);
   }
 
+  // LIRE UN BOOLEEN
   Future<bool?> getBool(String nom) async {
     return await _charger(nom) as bool?;
   }
 
-  // INTEGER
+  // ENREGISTRER UN ENTIER
   Future<void> setInt(String nom, int valeur) async {
     await _enregistrer(nom, valeur);
   }
 
+  // LIRE UN ENTIER
   Future<int?> getInt(String nom) async {
     return await _charger(nom) as int?;
   }
 
-  // LISTE
+  // ENREGISTRER UNE LISTE
   Future<void> setStringList(String nom, List<String> valeurs) async {
     await _enregistrer(nom, valeurs);
   }
 
+  // LIRE UNE LISTE
   Future<List<String>?> getStringList(String nom) async {
     final valeur = await _charger(nom);
 
@@ -143,5 +150,10 @@ class UserStorage {
     await prefs.remove(cle(nom));
 
     _cache[nom] = null;
+  }
+
+  // ACTUALISER LE CACHE DEPUIS FIRESTORE
+  void actualiserCache(String nom, Object? valeur) {
+    _cache[nom] = valeur;
   }
 }

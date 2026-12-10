@@ -11,13 +11,11 @@ class FirestoreService {
     return _db.collection('users').doc(uid).collection('data').doc(cle);
   }
 
-  // SAUVEGARDER
   Future<void> sauvegarder(String cle, Object valeur) async {
     await document(cle)
         .set({'valeur': valeur, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
-  // CHARGER
   Future<Object?> charger(String cle) async {
     final resultat = await document(cle)
         .get(const GetOptions(source: Source.server));
@@ -25,15 +23,18 @@ class FirestoreService {
     return resultat.data()?['valeur'];
   }
 
-  // SYNCHRONISATION EN TEMPS REEL
   Stream<Object?> ecouter(String cle) {
     return document(cle)
-        .snapshots()
-        .where((snapshot) => !snapshot.metadata.hasPendingWrites)
-        .map((snapshot) => snapshot.data()?['valeur']);
+        .snapshots(includeMetadataChanges: true)
+        .where(
+          (snapshot) =>
+              !snapshot.metadata.hasPendingWrites &&
+              !snapshot.metadata.isFromCache,
+        )
+        .map((snapshot) => snapshot.data()?['valeur'])
+        .distinct();
   }
 
-  // SUPPRIMER
   Future<void> supprimer(String cle) async {
     await document(cle).delete();
   }
