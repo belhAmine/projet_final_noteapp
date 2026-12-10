@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../services/reminder_service.dart';
+import 'reminders_screen.dart';
 import '../models/note.dart';
 import '../theme/app_theme.dart';
 import '../services/note_service.dart';
@@ -31,17 +34,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final NoteService noteService = NoteService();
 
-  final NotificationService notificationService =
-      NotificationService();
+  final NotificationService notificationService = NotificationService();
 
-  final TextEditingController rechercheController =
-      TextEditingController();
+  late final ReminderService reminderService = ReminderService(
+    notificationService: notificationService,
+  );
+
+  final TextEditingController rechercheController = TextEditingController();
 
   List<Note> notes = [
     Note(
       id: 1,
       titre: 'Cours Réseaux',
-      contenu: "Notes pour l'examen\n\n"
+      contenu:
+          "Notes pour l'examen\n\n"
           "Routeur IP\n\n"
           "Switch\n"
           "Protocole OSPF\n"
@@ -84,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    reminderService.dispose();
     rechercheController.dispose();
     super.dispose();
   }
@@ -101,13 +108,11 @@ class _HomeScreenState extends State<HomeScreen> {
         notes = donnees.notes;
         notifications = donnees.notifications;
       } else {
-        await noteService.sauvegarder(
-          notes,
-          notifications,
-        );
+        await noteService.sauvegarder(notes, notifications);
       }
 
       await notificationService.charger();
+      await reminderService.charger();
 
       if (!mounted) return;
 
@@ -126,10 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<bool> sauvegarderDonnees() async {
     try {
-      await noteService.sauvegarder(
-        notes,
-        notifications,
-      );
+      await noteService.sauvegarder(notes, notifications);
 
       return true;
     } catch (_) {
@@ -148,15 +150,10 @@ class _HomeScreenState extends State<HomeScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF273152),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         content: Row(
           children: [
-            const Icon(
-              Icons.info_outline_rounded,
-              color: Colors.white,
-            ),
+            const Icon(Icons.info_outline_rounded, color: Colors.white),
             const SizedBox(width: 12),
             Expanded(child: Text(message)),
           ],
@@ -185,17 +182,14 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => NotificationsScreen(
-          service: notificationService,
-        ),
+        builder: (context) => NotificationsScreen(service: notificationService),
       ),
     );
   }
 
   // RECHERCHE ET FILTRAGE
   List<Note> get notesFiltrees {
-    final recherche =
-        rechercheController.text.trim().toLowerCase();
+    final recherche = rechercheController.text.trim().toLowerCase();
 
     return notes.where((note) {
       final categorieCorrecte =
@@ -215,9 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> ajouterNote() async {
     final nouvelleNote = await Navigator.push<Note>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AddNoteScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const AddNoteScreen()),
     );
 
     if (!mounted || nouvelleNote == null) return;
@@ -251,18 +243,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final resultat = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (context) => DetailScreen(note: note),
-      ),
+      MaterialPageRoute(builder: (context) => DetailScreen(note: note)),
     );
 
     if (!mounted) return;
 
     if (resultat == true) {
       setState(() {
-        notes.removeWhere(
-          (element) => element.id == note.id,
-        );
+        notes.removeWhere((element) => element.id == note.id);
       });
 
       final sauvegarde = await sauvegarderDonnees();
@@ -328,9 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted || !sauvegarde) return;
 
     afficherMessage(
-      estFavori
-          ? 'Note ajoutée aux favoris'
-          : 'Note retirée des favoris',
+      estFavori ? 'Note ajoutée aux favoris' : 'Note retirée des favoris',
     );
 
     await envoyerNotification(
@@ -353,9 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted || !sauvegarde) return;
 
     afficherMessage(
-      valeur
-          ? 'Notifications activées'
-          : 'Notifications désactivées',
+      valeur ? 'Notifications activées' : 'Notifications désactivées',
     );
 
     if (valeur) {
@@ -412,8 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget creerPuce(String titre, String categorie) {
-    final selectionnee =
-        categorieSelectionnee == categorie;
+    final selectionnee = categorieSelectionnee == categorie;
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -424,13 +407,9 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.white,
         showCheckmark: false,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: TextStyle(
-          color: selectionnee
-              ? Colors.white
-              : AppTheme.primary,
+          color: selectionnee ? Colors.white : AppTheme.primary,
           fontWeight: FontWeight.w600,
         ),
         onSelected: (_) {
@@ -447,11 +426,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFFF0ECFF),
-            Color(0xFFF7F8FD),
-            Color(0xFFFFFFFF),
-          ],
+          colors: [Color(0xFFF0ECFF), Color(0xFFF7F8FD), Color(0xFFFFFFFF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -459,19 +434,14 @@ class _HomeScreenState extends State<HomeScreen> {
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 760,
-            ),
+            constraints: const BoxConstraints(maxWidth: 760),
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      22, 22, 22, 10,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // CLOCHE CONNECTEE AU SERVICE
                         ListenableBuilder(
@@ -479,14 +449,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           builder: (context, child) {
                             return NotesHeader(
                               nombreNotes: notes.length,
-                              nombreFavoris: notes.where(
-                                (note) => note.favori,
-                              ).length,
+                              nombreFavoris: notes
+                                  .where((note) => note.favori)
+                                  .length,
                               nombreNotifications:
-                                  notificationService
-                                      .nombreNonLues,
-                              onNotifications:
-                                  ouvrirNotifications,
+                                  notificationService.nombreNonLues,
+                              onNotifications: ouvrirNotifications,
                             );
                           },
                         ),
@@ -499,32 +467,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             setState(() {});
                           },
                           decoration: InputDecoration(
-                            hintText:
-                                'Rechercher une note...',
+                            hintText: 'Rechercher une note...',
                             prefixIcon: const Icon(
                               Icons.search_rounded,
                               color: AppTheme.primary,
                             ),
-                            suffixIcon:
-                                rechercheController
-                                        .text.isNotEmpty
-                                    ? IconButton(
-                                        icon: const Icon(
-                                          Icons.close,
-                                        ),
-                                        onPressed: () {
-                                          setState(() {
-                                            rechercheController
-                                                .clear();
-                                          });
-                                        },
-                                      )
-                                    : null,
+                            suffixIcon: rechercheController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () {
+                                      setState(() {
+                                        rechercheController.clear();
+                                      });
+                                    },
+                                  )
+                                : null,
                             filled: true,
                             fillColor: Colors.white,
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(18),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -536,10 +497,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
-                              creerPuce(
-                                'Toutes',
-                                'Toutes les notes',
-                              ),
+                              creerPuce('Toutes', 'Toutes les notes'),
                               creerPuce('Études', 'Études'),
                               creerPuce('Perso', 'Personnel'),
                               creerPuce('Travail', 'Travail'),
@@ -555,8 +513,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                rechercheController
-                                        .text.trim().isNotEmpty
+                                rechercheController.text.trim().isNotEmpty
                                     ? 'Résultats'
                                     : 'Mes notes',
                                 style: const TextStyle(
@@ -609,29 +566,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
                     sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final note = liste[index];
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final note = liste[index];
 
-                          return NoteCard(
-                            note: note,
-                            onTap: () => afficherDetail(note),
-                            onFavorite: () =>
-                                changerFavori(note),
-                          );
-                        },
-                        childCount: liste.length,
-                      ),
+                        return NoteCard(
+                          note: note,
+                          onTap: () => afficherDetail(note),
+                          onFavorite: () => changerFavori(note),
+                        );
+                      }, childCount: liste.length),
                     ),
                   ),
 
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: 100),
-                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 100)),
               ],
             ),
           ),
@@ -672,11 +621,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     if (chargement) {
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.primary,
-          ),
-        ),
+        body: Center(child: CircularProgressIndicator(color: AppTheme.primary)),
       );
     }
 
@@ -686,9 +631,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text(
-                'Impossible de charger les données',
-              ),
+              const Text('Impossible de charger les données'),
               const SizedBox(height: 15),
               ElevatedButton(
                 onPressed: chargerDonnees,
@@ -702,6 +645,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: afficherPage(),
+      appBar: AppBar(
+        title: const Text('NotesApp'),
+        actions: [
+          IconButton(
+            tooltip: 'Rappels',
+            icon: const Icon(Icons.alarm_rounded),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      RemindersScreen(service: reminderService),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
 
       floatingActionButton: selectedIndex == 0
           ? FloatingActionButton.extended(
@@ -721,18 +682,12 @@ class _HomeScreenState extends State<HomeScreen> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.notes_outlined),
-            selectedIcon: Icon(
-              Icons.notes_rounded,
-              color: AppTheme.primary,
-            ),
+            selectedIcon: Icon(Icons.notes_rounded, color: AppTheme.primary),
             label: 'Notes',
           ),
           NavigationDestination(
             icon: Icon(Icons.star_border_rounded),
-            selectedIcon: Icon(
-              Icons.star_rounded,
-              color: AppTheme.primary,
-            ),
+            selectedIcon: Icon(Icons.star_rounded, color: AppTheme.primary),
             label: 'Favoris',
           ),
           NavigationDestination(
@@ -745,10 +700,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(
-              Icons.settings_rounded,
-              color: AppTheme.primary,
-            ),
+            selectedIcon: Icon(Icons.settings_rounded, color: AppTheme.primary),
             label: 'Réglages',
           ),
         ],
