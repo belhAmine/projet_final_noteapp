@@ -11,13 +11,13 @@ class FirestoreService {
     return _db.collection('users').doc(uid).collection('data').doc(cle);
   }
 
-  // Enregistrer une donnée dans le Cloud.
+  // SAUVEGARDER
   Future<void> sauvegarder(String cle, Object valeur) async {
     await document(cle)
         .set({'valeur': valeur, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
-  // Lire une donnée depuis le Cloud.
+  // CHARGER
   Future<Object?> charger(String cle) async {
     final resultat = await document(cle)
         .get(const GetOptions(source: Source.server));
@@ -25,7 +25,15 @@ class FirestoreService {
     return resultat.data()?['valeur'];
   }
 
-  // Supprimer une donnée.
+  // SYNCHRONISATION EN TEMPS REEL
+  Stream<Object?> ecouter(String cle) {
+    return document(cle)
+        .snapshots()
+        .where((snapshot) => !snapshot.metadata.hasPendingWrites)
+        .map((snapshot) => snapshot.data()?['valeur']);
+  }
+
+  // SUPPRIMER
   Future<void> supprimer(String cle) async {
     await document(cle).delete();
   }

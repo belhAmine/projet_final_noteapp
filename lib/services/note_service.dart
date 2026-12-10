@@ -20,10 +20,26 @@ class NoteService {
 
   Future<void> attente = Future.value();
 
-  // Sauvegarder les notes de l'utilisateur.
+  // CONVERTIR LES DONNEES JSON
+  DonneesNotes convertir(String texteJson) {
+    final donnees = jsonDecode(texteJson) as Map<String, dynamic>;
+
+    final liste = donnees['notes'] as List;
+
+    return DonneesNotes(
+      notes: liste.map((element) {
+        return Note.fromJson(Map<String, dynamic>.from(element as Map));
+      }).toList(),
+
+      notifications: donnees['notifications'] as bool,
+    );
+  }
+
+  // SAUVEGARDER LES NOTES
   Future<void> sauvegarder(List<Note> notes, bool notifications) {
     final donnees = {
       'notes': notes.map((note) => note.toJson()).toList(),
+
       'notifications': notifications,
     };
 
@@ -39,26 +55,22 @@ class NoteService {
     return operation;
   }
 
-  // Charger les notes de l'utilisateur.
+  // CHARGER LES NOTES
   Future<DonneesNotes?> charger() async {
     await attente;
 
     final texteJson = await stockage.getString(cle);
 
-    if (texteJson == null) {
-      return null;
-    }
+    if (texteJson == null) return null;
 
-    final donnees = jsonDecode(texteJson) as Map<String, dynamic>;
+    return convertir(texteJson);
+  }
 
-    final liste = donnees['notes'] as List;
-
-    return DonneesNotes(
-      notes: liste.map((element) {
-        return Note.fromJson(Map<String, dynamic>.from(element as Map));
-      }).toList(),
-
-      notifications: donnees['notifications'] as bool,
-    );
+  // ECOUTER LES MODIFICATIONS FIRESTORE
+  Stream<DonneesNotes> ecouterNotes() {
+    return stockage.cloud
+        .ecouter(cle)
+        .where((valeur) => valeur is String)
+        .map((valeur) => convertir(valeur as String));
   }
 }
