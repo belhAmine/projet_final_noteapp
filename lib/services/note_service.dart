@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../models/note.dart';
+import 'user_storage.dart';
 
 class DonneesNotes {
   final List<Note> notes;
@@ -12,13 +11,16 @@ class DonneesNotes {
 }
 
 class NoteService {
-  final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+  final UserStorage stockage;
+
+  NoteService({UserStorage? stockage})
+    : stockage = stockage ?? UserStorage.current();
 
   static const String cle = 'notes_app_data';
 
   Future<void> attente = Future.value();
 
-  // Sauvegarder les notes et les paramètres.
+  // Sauvegarder les notes de l'utilisateur.
   Future<void> sauvegarder(List<Note> notes, bool notifications) {
     final donnees = {
       'notes': notes.map((note) => note.toJson()).toList(),
@@ -27,8 +29,7 @@ class NoteService {
 
     final texteJson = jsonEncode(donnees);
 
-    // Effectuer les sauvegardes dans le bon ordre.
-    final operation = attente.then((_) => prefs.setString(cle, texteJson));
+    final operation = attente.then((_) => stockage.setString(cle, texteJson));
 
     attente = operation.then<void>(
       (_) {},
@@ -38,9 +39,11 @@ class NoteService {
     return operation;
   }
 
-  // Charger les données sauvegardées.
+  // Charger les notes de l'utilisateur.
   Future<DonneesNotes?> charger() async {
-    final texteJson = await prefs.getString(cle);
+    await attente;
+
+    final texteJson = await stockage.getString(cle);
 
     if (texteJson == null) {
       return null;
@@ -54,6 +57,7 @@ class NoteService {
       notes: liste.map((element) {
         return Note.fromJson(Map<String, dynamic>.from(element as Map));
       }).toList(),
+
       notifications: donnees['notifications'] as bool,
     );
   }

@@ -1,12 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_notification.dart';
+import 'user_storage.dart';
 
 class NotificationService extends ChangeNotifier {
-  final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+  final UserStorage stockage;
+
+  NotificationService({UserStorage? stockage})
+    : stockage = stockage ?? UserStorage.current();
 
   static const String cle = 'notes_app_notifications';
 
@@ -15,6 +18,7 @@ class NotificationService extends ChangeNotifier {
   Future<void> _attente = Future.value();
 
   bool erreurSauvegarde = false;
+  bool _ferme = false;
 
   List<AppNotification> get notifications => List.unmodifiable(_notifications);
 
@@ -22,24 +26,30 @@ class NotificationService extends ChangeNotifier {
     return _notifications.where((n) => !n.lue).length;
   }
 
+  void actualiser() {
+    if (!_ferme) notifyListeners();
+  }
+
   Future<void> charger() async {
-    final texte = await prefs.getString(cle);
+    final texte = await stockage.getString(cle);
+
+    if (_ferme) return;
+
+    _notifications.clear();
 
     if (texte != null) {
       final liste = jsonDecode(texte) as List;
 
-      _notifications
-        ..clear()
-        ..addAll(
-          liste.map(
-            (element) => AppNotification.fromJson(
-              Map<String, dynamic>.from(element as Map),
-            ),
+      _notifications.addAll(
+        liste.map(
+          (element) => AppNotification.fromJson(
+            Map<String, dynamic>.from(element as Map),
           ),
-        );
+        ),
+      );
     }
 
-    notifyListeners();
+    actualiser();
   }
 
   Future<void> sauvegarder() {
@@ -47,13 +57,14 @@ class NotificationService extends ChangeNotifier {
 
     _attente = _attente.then((_) async {
       try {
-        await prefs.setString(cle, texte);
+        await stockage.setString(cle, texte);
+
         erreurSauvegarde = false;
       } catch (_) {
         erreurSauvegarde = true;
       }
 
-      notifyListeners();
+      actualiser();
     });
 
     return _attente;
@@ -64,6 +75,8 @@ class NotificationService extends ChangeNotifier {
     required String message,
     required String type,
   }) async {
+    if (_ferme) return;
+
     _notifications.insert(
       0,
       AppNotification(
@@ -74,39 +87,52 @@ class NotificationService extends ChangeNotifier {
       ),
     );
 
-    // Limiter l'historique aux 100 dernieres activites.
+    // Garder les 100 dernieres notifications.
     if (_notifications.length > 100) {
       _notifications.removeLast();
     }
 
-    notifyListeners();
+    actualiser();
 
     await sauvegarder();
   }
 
   Future<void> marquerCommeLue(AppNotification notification) async {
+    if (_ferme) return;
+
     notification.lue = true;
 
-    notifyListeners();
+    actualiser();
 
     await sauvegarder();
   }
 
   Future<void> toutMarquerCommeLu() async {
+    if (_ferme) return;
+
     for (final notification in _notifications) {
       notification.lue = true;
     }
 
-    notifyListeners();
+    actualiser();
 
     await sauvegarder();
   }
 
   Future<void> toutEffacer() async {
+    if (_ferme) return;
+
     _notifications.clear();
 
-    notifyListeners();
+    actualiser();
 
     await sauvegarder();
+  }
+
+  @override
+  void dispose() {
+    _ferme = true;
+
+    super.dispose();
   }
 }

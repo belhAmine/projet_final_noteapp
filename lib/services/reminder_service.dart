@@ -2,20 +2,22 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/reminder.dart';
 import 'notification_service.dart';
 import 'note_service.dart';
+import 'user_storage.dart';
 
 class ReminderService extends ChangeNotifier {
-  final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+  final UserStorage stockage;
 
   final NotificationService notificationService;
 
-  final NoteService noteService = NoteService();
+  final NoteService noteService;
 
-  ReminderService({required this.notificationService});
+  ReminderService({required this.notificationService})
+    : stockage = notificationService.stockage,
+      noteService = NoteService(stockage: notificationService.stockage);
 
   static const String cle = 'notes_app_reminders';
 
@@ -32,7 +34,7 @@ class ReminderService extends ChangeNotifier {
   int get nombreActifs => _rappels.where((r) => !r.termine).length;
 
   Future<void> charger() async {
-    final texte = await prefs.getString(cle);
+    final texte = await stockage.getString(cle);
 
     if (ferme) return;
 
@@ -64,7 +66,7 @@ class ReminderService extends ChangeNotifier {
   Future<void> sauvegarder() async {
     final texte = jsonEncode(_rappels.map((r) => r.toJson()).toList());
 
-    await prefs.setString(cle, texte);
+    await stockage.setString(cle, texte);
   }
 
   Future<void> ajouter(Reminder rappel) async {
@@ -78,6 +80,7 @@ class ReminderService extends ChangeNotifier {
       await sauvegarder();
     } catch (_) {
       _rappels.remove(rappel);
+
       rethrow;
     }
 
@@ -97,6 +100,7 @@ class ReminderService extends ChangeNotifier {
       _rappels
         ..clear()
         ..addAll(anciens);
+
       rethrow;
     }
 
@@ -124,10 +128,11 @@ class ReminderService extends ChangeNotifier {
 
         final notes = donnees.notes.where((note) => note.id == rappel.noteId);
 
-        // Annuler le rappel si la note a ete supprimee.
+        // Annuler le rappel si la note est supprimee.
         if (notes.isEmpty) {
           rappel.termine = true;
           modification = true;
+
           continue;
         }
 
@@ -140,12 +145,14 @@ class ReminderService extends ChangeNotifier {
             type: 'rappel',
           );
 
+          if (ferme) return;
+
           rappel.termine = true;
           modification = true;
         }
       }
 
-      if (modification) {
+      if (modification && !ferme) {
         await sauvegarder();
       }
 
@@ -162,7 +169,9 @@ class ReminderService extends ChangeNotifier {
   @override
   void dispose() {
     ferme = true;
+
     timer?.cancel();
+
     super.dispose();
   }
 }
