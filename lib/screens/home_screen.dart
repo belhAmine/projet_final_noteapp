@@ -15,6 +15,7 @@ import '../theme/app_theme.dart';
 import '../theme/adaptive_colors.dart';
 
 import '../widgets/notes_header.dart';
+import '../widgets/custom_navigation_bar.dart';
 import '../widgets/note_card.dart';
 import '../widgets/theme_button.dart';
 
@@ -1151,70 +1152,9 @@ class _HomeScreenState extends State<HomeScreen> {
             : null,
 
         // BARRE DE NAVIGATION
-        bottomNavigationBar: NavigationBar(
-          backgroundColor: AdaptiveColors.surface,
+        bottomNavigationBar: CustomNavigationBar(
           selectedIndex: selectedIndex,
-
-          indicatorColor: theme.colorScheme.primaryContainer,
-
-          onDestinationSelected: changerPage,
-
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.notes_outlined),
-
-              selectedIcon: Icon(
-                Icons.notes_rounded,
-                color: AdaptiveColors.primary,
-              ),
-
-              label: 'Notes',
-            ),
-
-            NavigationDestination(
-              icon: const Icon(Icons.star_border_rounded),
-
-              selectedIcon: Icon(
-                Icons.star_rounded,
-                color: AdaptiveColors.primary,
-              ),
-
-              label: 'Favoris',
-            ),
-
-            NavigationDestination(
-              icon: const Icon(Icons.grid_view_outlined),
-
-              selectedIcon: Icon(
-                Icons.grid_view_rounded,
-                color: AdaptiveColors.primary,
-              ),
-
-              label: 'Catégories',
-            ),
-
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-
-              selectedIcon: Icon(
-                Icons.settings_rounded,
-                color: AdaptiveColors.primary,
-              ),
-
-              label: 'Réglages',
-            ),
-
-            NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-
-              selectedIcon: Icon(
-                Icons.person_rounded,
-                color: AdaptiveColors.primary,
-              ),
-
-              label: 'Profil',
-            ),
-          ],
+          onChanged: changerPage,
         ),
       ),
     );
